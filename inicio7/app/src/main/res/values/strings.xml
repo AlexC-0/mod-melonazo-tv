@@ -1,0 +1,6 @@
+<resources>
+    <string name="inicio_servicio">MOD ALEX TV · Inicio</string>
+    <string name="fuentes_servicio">MOD ALEX TV · Fuentes</string>
+    <string name="inicio_desc">Vuelve a MOD ALEX TV al abrirse la pantalla principal de Google TV. Solo detecta la actividad de Inicio. No lee la pantalla ni las teclas. Para detenerlo, desactiva este servicio o elige Pausar en Ajustes avanzados.</string>
+    <string name="fuentes_desc">Muestra el panel de MOD ALEX TV al abrir el selector de Xiaomi. No actúa en canales ni reproducción. No lee la pantalla ni las teclas. Se puede desactivar aquí o en Ajustes avanzados.</string>
+</resources>

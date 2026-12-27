@@ -1,0 +1,52 @@
+// Solo Gradle base y ejecutables oficiales del JDK y del Android SDK ya instalados.
+def sdk = file(System.getenv('ANDROID_HOME'))
+def bt = new File(sdk,'build-tools/35.0.0')
+def android = new File(sdk,'platforms/android-36/android.jar')
+def jdk = new File(System.getProperty('java.home'),'bin')
+def work = layout.buildDirectory.dir('nativo').get().asFile
+def destino = layout.buildDirectory.dir('outputs/apk/release').get().asFile
+
+// Una carpeta distinta evita incorporar clases antiguas después de un cambio de nombre.
+def salida = tasks.register('assembleRelease') {
+    inputs.dir('src/main')
+    inputs.file(rootProject.file('tools/Marca.java'))
+    inputs.file('build.gradle')
+    outputs.file(new File(destino,'app-release-unsigned.apk'))
+    doLast {
+        def dir = new File(work, UUID.randomUUID().toString())
+        ['res','classes','gen','dex'].each { new File(dir,it).mkdirs() }
+        destino.mkdirs()
+        def run = { Object... args ->
+            def comando = providers.exec {
+                ignoreExitValue = true
+                workingDir dir
+                commandLine args.collect { it.toString() }
+            }
+            comando.standardOutput.asText.get().eachLine { println it }
+            comando.standardError.asText.get().eachLine { println it }
+            comando.result.get().assertNormalExitValue()
+        }
+        def java = new File(jdk,'java.exe')
+        def jar = new File(jdk,'jar.exe')
+        def aapt = new File(bt,'aapt2.exe')
+        run(java, '-Djava.awt.headless=true',rootProject.file('tools/Marca.java'),'res')
+        run(aapt,'compile','--dir',file('src/main/res'),'-o','styles.zip')
+        run(aapt,'compile','--dir','res','-o','marca.zip')
+        run(aapt,'link','-o','base.apk','-I',android,'--java','gen','--manifest',
+            file('src/main/AndroidManifest.xml'),'styles.zip','marca.zip')
+        def fuentes = fileTree('src/main/java').matching { include '**/*.java' }.files +
+                fileTree(new File(dir,'gen')).matching { include '**/*.java' }.files
+        if (!fuentes.any { it.name == 'InicioActivity.java' }) throw new GradleException('Falta la actividad de Inicio7')
+        run(new File(jdk,'javac.exe'),'-encoding','UTF-8','-source','8','-target','8',
+            '-Xlint:-options','-bootclasspath',android.toString()+File.pathSeparator+new File(bt,'core-lambda-stubs.jar'),
+            '-d','classes',*fuentes.toList())
+        run(jar,'cf','classes.jar','-C','classes','.')
+        run(java,'-cp',new File(bt,'lib/d8.jar'),'com.android.tools.r8.D8','--release',
+            '--lib',android,'--min-api','30','--output','dex','classes.jar')
+        run(jar,'uf','base.apk','-C','dex','classes.dex')
+        def unsigned = new File(destino,'app-release-unsigned.apk')
+        run(new File(bt,'zipalign.exe'),'-f','4','base.apk',unsigned)
+        run(new File(bt,'zipalign.exe'),'-c','4',unsigned)
+    }
+}
+assemble.dependsOn(salida)

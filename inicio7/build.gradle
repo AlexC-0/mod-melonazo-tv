@@ -1,0 +1,2 @@
+// Proyecto nativo sin conexiones a repositorios ni complementos de terceros.
+allprojects { apply plugin: 'base' }

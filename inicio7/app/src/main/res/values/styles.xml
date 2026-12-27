@@ -1,0 +1,10 @@
+<resources>
+    <style name="Inicio" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101419</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">#68E2CF</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>
