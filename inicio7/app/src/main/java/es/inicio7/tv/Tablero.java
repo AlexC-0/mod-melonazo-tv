@@ -12,8 +12,8 @@ import java.util.Date;
 import java.util.Locale;
 
 final class Tablero extends FrameLayout {
-    static final int TINTA=0xfff4f7fa, SUAVE=0xffb0bdc9, ACENTO=0xff6ce5ce, FONDO=0xff11151b;
-    static final String[] TITULOS={"Aplicaciones","Televisión y entradas","Herramientas"};
+    static final int TINTA=0xffffffff, SUAVE=0xffc2c7bd, ACENTO=0xffdfefb5, FONDO=0xff0b0c0b;
+    static final String[] TITULOS={"Aplicaciones","Accesos rápidos"};
     private static Path dibujo(int id) {
         Path p=new Path();
         switch(id) {
@@ -30,6 +30,7 @@ final class Tablero extends FrameLayout {
             case 10: p.moveTo(3f,9f); p.lineTo(7f,9f); p.lineTo(13f,4f); p.lineTo(13f,20f); p.lineTo(7f,15f); p.lineTo(3f,15f); p.close(); p.moveTo(16f,9f); p.quadTo(19f,12f,16f,15f); p.moveTo(19f,6f); p.quadTo(25f,12f,19f,18f); break;
             case 11: p.moveTo(2f,8f); p.quadTo(12f,-1f,22f,8f); p.moveTo(5f,12f); p.quadTo(12f,5f,19f,12f); p.moveTo(8f,16f); p.quadTo(12f,12f,16f,16f); p.moveTo(12f,20f); p.lineTo(12f,19.6f); break;
             case 12: p.moveTo(3f,6f); p.lineTo(7f,6f); p.moveTo(11f,6f); p.lineTo(21f,6f); p.moveTo(3f,12f); p.lineTo(14f,12f); p.moveTo(18f,12f); p.lineTo(21f,12f); p.moveTo(3f,18f); p.lineTo(6f,18f); p.moveTo(10f,18f); p.lineTo(21f,18f); p.moveTo(7f,4f); p.lineTo(11f,4f); p.lineTo(11f,8f); p.lineTo(7f,8f); p.close(); p.moveTo(14f,10f); p.lineTo(18f,10f); p.lineTo(18f,14f); p.lineTo(14f,14f); p.close(); p.moveTo(6f,16f); p.lineTo(10f,16f); p.lineTo(10f,20f); p.lineTo(6f,20f); p.close(); break;
+            case 14: p.moveTo(6,5); p.quadTo(2,5,1,19); p.quadTo(1,23,5,20); p.lineTo(9,16); p.lineTo(15,16); p.lineTo(19,20); p.quadTo(23,23,23,19); p.quadTo(22,5,18,5); p.lineTo(6,5); p.moveTo(5,11); p.lineTo(11,11); p.moveTo(8,8); p.lineTo(8,14); p.moveTo(17,10); p.lineTo(18,10); p.moveTo(19,13); p.lineTo(20,13); break;
             case 13: p.moveTo(5,21); p.lineTo(5,7); p.lineTo(9,7); p.lineTo(14,14); p.lineTo(19,7); p.lineTo(23,7); p.lineTo(23,21); p.lineTo(19,21); p.lineTo(19,14); p.lineTo(14,21); p.lineTo(9,14); p.lineTo(9,21); p.close(); break;
         }
         return p;
@@ -37,14 +38,14 @@ final class Tablero extends FrameLayout {
     static final Typeface MEDIUM=Typeface.create("sans-serif-medium",Typeface.NORMAL);
     static final Typeface BOLD=Typeface.create("sans-serif",Typeface.BOLD);
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    final Tarjeta[] tarjetas=new Tarjeta[20];
+    final Tarjeta[] tarjetas=new Tarjeta[14];
     final TextClock reloj;
     final Panel panel;
     boolean pistas=true;
     String fecha;
     float unidad,dx,dy;
     private Shader brillo;
-    private final Path marca=dibujo(13);
+    private final android.graphics.drawable.Drawable marca=getContext().getDrawable(R.drawable.ic_melonazo);
 
     Tablero(Context ctx) {
         super(ctx);
@@ -77,11 +78,9 @@ final class Tablero extends FrameLayout {
     @Override protected void onLayout(boolean cambio,int l,int t,int r,int b) {
         unidad=Math.min((r-l)/960f,(b-t)/540f);
         dx=((r-l)-960*unidad)/2; dy=((b-t)-540*unidad)/2;
-        for(int i=0;i<20;i++) {
+        for(int i=0;i<14;i++) {
             int fila=i/7, col=i%7;
-            float w=fila==2 ? 134 : 113;
-            situar(tarjetas[i],fila==2 ? 48+col*146 : 48+col*125.2f,
-                   fila==0?123:fila==1?266:388,w,fila==0?90:72);
+            situar(tarjetas[i],50+col*125f,fila==0?145:333,111,fila==0?124:108);
         }
         reloj.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,unidad*22);
         situar(reloj,840,27,72,35);
@@ -89,24 +88,19 @@ final class Tablero extends FrameLayout {
     }
     @Override protected void onDraw(Canvas c) {
         c.save(); c.translate(dx,dy); c.scale(unidad,unidad);
-        if(brillo==null) brillo=new RadialGradient(122,0,605,0xff1e3338,FONDO,Shader.TileMode.CLAMP);
+        if(brillo==null) brillo=new RadialGradient(940,510,780,0xff222a1c,FONDO,Shader.TileMode.CLAMP);
         p.setShader(brillo); c.drawRect(0,0,960,540,p); p.setShader(null);
-        c.save(); c.translate(48,31);
-        p.setColor(ACENTO); c.drawRoundRect(0,0,28,28,8,8,p);
-        p.setColor(0xff102326); c.drawPath(marca,p);
-        c.restore();
-        texto(c,p,"MOD ALEX",86,52,20,TINTA,BOLD,Paint.Align.LEFT);
-        float tv=86+p.measureText("MOD ALEX")+8;
-        p.setColor(ACENTO); c.drawRoundRect(tv,35,tv+30,55,5,5,p);
-        texto(c,p,"TV",tv+15,50,13,0xff102326,BOLD,Paint.Align.CENTER);
-        texto(c,p,fecha,819,49,13,SUAVE,Typeface.DEFAULT,Paint.Align.RIGHT);
-        p.setColor(0xff3d4851); c.drawRect(837,36,838,54,p);
-        for(int i=0;i<3;i++) {
-            float y=i==0?105:i==1?249:371;
-            texto(c,p,TITULOS[i],48,y,17,TINTA,MEDIUM,Paint.Align.LEFT);
+        marca.setBounds(45,24,97,76);
+        marca.draw(c);
+        texto(c,p,"MOD - MELONAZO TV",105,58,25,TINTA,BOLD,Paint.Align.LEFT);
+        texto(c,p,fecha,819,49,14,SUAVE,Typeface.DEFAULT,Paint.Align.RIGHT);
+        p.setColor(0xff42473c); c.drawRect(837,36,838,54,p);
+        for(int i=0;i<2;i++) {
+            float y=i==0?120:309;
+            texto(c,p,TITULOS[i],50,y,21,TINTA,MEDIUM,Paint.Align.LEFT);
         }
         if(pistas) {
-            p.setColor(0xff28313b); c.drawRect(48,480,912,481,p);
+            p.setColor(0xff42473c); c.drawRect(48,480,912,481,p);
             tecla(c,48,494,28,"OK"); texto(c,p,"Abrir",84,507,12,SUAVE,Typeface.DEFAULT,Paint.Align.LEFT);
             tecla(c,136,494,43,"Atrás"); texto(c,p,"Volver",187,507,12,SUAVE,Typeface.DEFAULT,Paint.Align.LEFT);
             texto(c,p,"Cruceta para moverte",912,507,12,SUAVE,Typeface.DEFAULT,Paint.Align.RIGHT);
@@ -114,7 +108,7 @@ final class Tablero extends FrameLayout {
         c.restore();
     }
     private void tecla(Canvas c,float x,float y,float w,String txt) {
-        p.setColor(0xff2a333d); c.drawRoundRect(x,y,x+w,y+18,5,5,p);
+        p.setColor(0xff232621); c.drawRoundRect(x,y,x+w,y+18,5,5,p);
         texto(c,p,txt,x+w/2,y+13,11,TINTA,MEDIUM,Paint.Align.CENTER);
     }
     static void texto(Canvas c,Paint p,String s,float x,float y,float size,int color,Typeface tipo,Paint.Align dir) {
@@ -124,7 +118,7 @@ final class Tablero extends FrameLayout {
 
     static final class Tarjeta extends View {
         final int indice;
-        private final String titulo;
+        private String titulo;
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         private final Path figura;
         private final RectF destino=new RectF();
@@ -133,10 +127,11 @@ final class Tablero extends FrameLayout {
         private boolean disponible=true;
         Tarjeta(Context ctx,int id,String nombre) {
             super(ctx); indice=id; titulo=nombre;
-            figura=id<7?null:dibujo(id-7);
+            figura=id<7?null:dibujo(new int[]{0,1,2,14,7,8,12}[id-7]);
             setContentDescription(nombre); setFocusable(true); setClickable(true);
             setDefaultFocusHighlightEnabled(false);
         }
+        void nombre(String texto) {titulo=texto;}
         void actualizar(Bitmap b,boolean hay) {
             imagen=b; disponible=hay;
             setContentDescription(disponible?titulo:titulo+", no disponible. Pulsa OK para reintentar");
@@ -145,39 +140,39 @@ final class Tablero extends FrameLayout {
         @Override public CharSequence getAccessibilityClassName() { return "android.widget.Button"; }
         @Override protected void onFocusChanged(boolean f,int dir,Rect anterior) {
             super.onFocusChanged(f,dir,anterior);
-            float scale=f?1.055f:1f;
-            animate().cancel(); animate().scaleX(scale).scaleY(scale).setDuration(105).start();
+            // Foco inmediato: el contorno y la superficie cambian sin animación.
             invalidate();
         }
         @Override protected void onDraw(Canvas c) {
             boolean f=isFocused(), app=indice<7;
-            float w=indice>=14?134:113, h=app?63.56f:72, r=8;
-            c.save(); c.scale(getWidth()/w,getHeight()/(app?90f:72f));
+            float w=111, h=app?87:74, r=10;
+            c.save(); c.scale(getWidth()/w,getHeight()/(app?124f:108f));
             // Contorno interior, con espacio reservado para la ampliación entre tarjetas.
             destino.set(0,0,w,h);
-            p.setStyle(Paint.Style.FILL); p.setColor(f?0xff264741:0xff222a33);
+            p.setStyle(Paint.Style.FILL); p.setColor(f?ACENTO:(app?0xff35452b:0xff232621));
             c.drawRoundRect(destino,r,r,p);
             if(app) {
                 if(imagen!=null && disponible) {
-                    c.save(); recorte.reset(); recorte.addRoundRect(destino,r,r,Path.Direction.CW);
-                    c.clipPath(recorte); p.setColor(Color.WHITE);
-                    c.drawBitmap(imagen,null,destino,p); c.restore();
+                    destino.set(19,8,92,79);
+                    p.setColor(Color.WHITE);
+                    c.drawBitmap(imagen,null,destino,p);
+                    destino.set(0,0,w,h);
                 } else {
-                    texto(c,p,disponible?titulo.substring(0,1):"Reintentar",w/2,disponible?41:36,
-                        disponible?26:13,ACENTO,MEDIUM,Paint.Align.CENTER);
+                    texto(c,p,disponible?titulo.substring(0,1):"Reintentar",w/2,disponible?52:47,
+                        disponible?26:13,f?FONDO:ACENTO,MEDIUM,Paint.Align.CENTER);
                 }
-                texto(c,p,titulo,w/2,82,13,f?ACENTO:TINTA,MEDIUM,Paint.Align.CENTER);
+                texto(c,p,titulo,w/2,115,15,f?ACENTO:TINTA,MEDIUM,Paint.Align.CENTER);
             } else {
-                c.save(); c.translate(w/2-12,11);
+                c.save(); c.translate(w/2-17,19); c.scale(1.42f,1.42f);
                 p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.7f);
                 p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
-                p.setColor(f?ACENTO:0xffb9d1db); c.drawPath(figura,p); c.restore();
-                texto(c,p,titulo,w/2,56,13,TINTA,MEDIUM,Paint.Align.CENTER);
+                p.setColor(f?FONDO:ACENTO); c.drawPath(figura,p); c.restore();
+                texto(c,p,titulo,w/2,99,15,f?ACENTO:TINTA,MEDIUM,Paint.Align.CENTER);
             }
             if(f) {
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3.9f); p.setColor(0x88000000);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3.9f); p.setColor(FONDO);
                 c.drawRoundRect(2.1f,2.1f,w-2.1f,h-2.1f,r-2,r-2,p);
-                p.setStrokeWidth(2.25f); p.setColor(0xfff9ffff);
+                p.setStrokeWidth(2.25f); p.setColor(ACENTO);
                 c.drawRoundRect(1.15f,1.15f,w-1.15f,h-1.15f,r-1,r-1,p);
             }
             c.restore();
@@ -189,8 +184,10 @@ final class Tablero extends FrameLayout {
         String titulo,subtitulo;
         int cantidad;
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        final android.graphics.drawable.GradientDrawable normal, activo;
         Panel(Context ctx) {
-            super(ctx); setBackgroundColor(0xa0090d12); setWillNotDraw(false);
+            super(ctx); setBackgroundColor(0xc00b0c0b); setWillNotDraw(false);
+            normal=fondo(0xff232621); activo=fondo(ACENTO);
             for(int i=0;i<filas.length;i++) {
                 android.widget.TextView t=new android.widget.TextView(ctx);
                 t.setGravity(Gravity.CENTER_VERTICAL); t.setTypeface(MEDIUM);
@@ -200,11 +197,13 @@ final class Tablero extends FrameLayout {
                 pintar(t,false); filas[i]=t; addView(t);
             }
         }
-        void pintar(android.widget.TextView v,boolean f) {
+        private android.graphics.drawable.GradientDrawable fondo(int color) {
             android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
-            d.setCornerRadius(8*getResources().getDisplayMetrics().density);
-            d.setColor(f?ACENTO:0xff26303b);
-            v.setBackground(d); v.setTextColor(f?0xff0d2022:TINTA);
+            d.setCornerRadius(8*getResources().getDisplayMetrics().density); d.setColor(color); return d;
+        }
+        void pintar(android.widget.TextView v,boolean f) {
+            v.setBackground(f?activo.getConstantState().newDrawable():normal.getConstantState().newDrawable());
+            v.setTextColor(f?FONDO:TINTA);
         }
         void mostrar(String title,String subtitle,String[] items) {
             titulo=title; subtitulo=subtitle; cantidad=items.length;
@@ -229,7 +228,7 @@ final class Tablero extends FrameLayout {
         }
         @Override protected void onDraw(Canvas c) {
             c.save(); c.scale(getWidth()/960f,getHeight()/540f);
-            p.setColor(0xff171e26); c.drawRect(574,0,960,540,p);
+            p.setColor(0xff171916); c.drawRect(574,0,960,540,p);
             texto(c,p,titulo,605,55,23,TINTA,BOLD,Paint.Align.LEFT);
             texto(c,p,subtitulo,605,81,12.5f,SUAVE,Typeface.DEFAULT,Paint.Align.LEFT);
             texto(c,p,"Atrás para volver",605,502,13,SUAVE,Typeface.DEFAULT,Paint.Align.LEFT);

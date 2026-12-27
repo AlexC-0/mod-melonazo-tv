@@ -14,8 +14,7 @@ import android.widget.Toast;
 /** Solo destinos de la configuración local de la fase 13. Sin acceso a archivos ni canales. */
 final class Rutas {
     static final String[] NOMBRES = {"SmartTube","Stremio","YouTube","Prime Video","HBO Max","Spotify","Downloader",
-        "TV en directo","Canales","Guía","HDMI 1","HDMI 2","HDMI 3","AV",
-        "Fuentes","Multimedia","Imagen","Sonido","Red","Ajustes"};
+        "TV en directo","Canales","Guía","Consola","Fuentes","Multimedia","Ajustes"};
     static final String[] PAQUETES = {
         "org.smarttube.stable",
         "com.stremio.one",
@@ -87,6 +86,13 @@ final class Rutas {
         return abrir(new Intent(Intent.ACTION_VIEW).setDataAndType(destino,tipo)
             .setComponent(ComponentName.unflattenFromString(TV)));
     }
+    boolean entradaDisponible(String id) {
+        try {
+            TvInputManager manager=host.getSystemService(TvInputManager.class);
+            if(manager!=null) for(TvInputInfo info:manager.getTvInputList()) if(info.isPassthroughInput() && id.equals(info.getId())) return true;
+        } catch(RuntimeException ignored) {}
+        return false;
+    }
     private boolean entrada(String id) {
         try {
             TvInputManager manager=host.getSystemService(TvInputManager.class);
@@ -104,8 +110,8 @@ final class Rutas {
             ok=(id==8 ? ver(Uri.parse("content://android.media.tv/channel"),"vnd.android.cursor.dir/channel") :
                         ver(Uri.parse("content://android.media.tv/program"),"vnd.android.cursor.dir/program")) || tv() || fuentes();
         }
-        if(id>=10 && id<=13) ok=entrada(ENTRADAS[id-10]) || fuentes() || tv();
-        if(id==14) ok=fuentes() || tv();
+        if(id>=10 && id<=13) ok=entrada(ENTRADAS[id-10]) || fuentes();
+        if(id==14) ok=fuentes();
         if(id==15) {
             ok=principal(MULTIMEDIA,Intent.CATEGORY_LEANBACK_LAUNCHER);
             if(!ok) { aviso("El gestor original no está disponible."); ajustes(5); return; }

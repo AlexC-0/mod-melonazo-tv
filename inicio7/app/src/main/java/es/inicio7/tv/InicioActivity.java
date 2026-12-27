@@ -17,10 +17,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class InicioActivity extends Activity {
-    private static final String[] FUENTES={"MOD ALEX TV","Canales / TDT",
+    private static final String[] FUENTES={"MOD - MELONAZO TV","Canales / TDT",
         "HDMI 1","HDMI 2","HDMI 3","AV"};
-        private static final String[] AJUSTES={"Ajustes del televisor","Bluetooth y accesorios","Aplicaciones",
-        "Almacenamiento interno","Información del dispositivo","Configurar MOD ALEX TV","Ajustes avanzados"};
+        private static final String[] AJUSTES={"Ordenar aplicaciones","HDMI de Consola","Imagen","Sonido","Red",
+        "Bluetooth","Ajustes generales","Ajustes avanzados"};
+    private static final String[] SISTEMA={"Administrar aplicaciones","Almacenamiento interno","Información del dispositivo",
+        "Configuración del inicio y ayudas"};
+    private static final String[] HDMI={"HDMI 1","HDMI 2","HDMI 3"};
+    private int[] orden, borrador;
+    private boolean moviendo, asignarDesdeConsola;
+    private final Bitmap[] imagenes=new Bitmap[7];
+    private final long[] versionesPaquete=new long[7];
+    private boolean visible;
     private final ExecutorService iconos=Executors.newSingleThreadExecutor();
     private final int[] version=new int[7];
     private final boolean[] listos=new boolean[7];
@@ -42,9 +50,11 @@ public final class InicioActivity extends Activity {
         rutas=new Rutas(this);
         tablero=new Tablero(this);
         tablero.pistas=preferencias.getBoolean("pistas",true);
-        tarjeta=Math.min(19,Math.max(0,preferencias.getInt("ultima",0)));
-        ultimaAccion=preferencias.getInt("ultimaAccion",-1);
-        for(int n=0;n<20;n++) {
+        orden=Preferencias.orden(preferencias.getString("ordenApps",null));
+        int anterior=preferencias.getInt("ultima",0);
+        tarjeta=preferencias.getBoolean("cuadricula14",false)?Math.max(0,Math.min(13,anterior)):Preferencias.migrarFoco(anterior);
+        ultimaAccion=-1;
+        for(int n=0;n<14;n++) {
             final int i=n;
             tablero.tarjetas[i].setOnClickListener(v->elegir(i));
             // El foco provisional de Android al cerrar el panel no cambia la última tarjeta.
@@ -54,12 +64,14 @@ public final class InicioActivity extends Activity {
             tablero.panel.filas[i].setOnClickListener(v->menu(i));
         }
         setContentView(tablero);
+        actualizarTarjetas();
         if(Redireccion.PANEL.equals(getIntent().getAction())) panel(3,0);
         else foco();
-        for(int i=0;i<7;i++) cargar(i);
     }
     @Override protected void onStart() {
         super.onStart();
+        visible=true;
+        actualizarTarjetas();
         tablero.fecha();
         IntentFilter f=new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED);
@@ -67,12 +79,14 @@ public final class InicioActivity extends Activity {
         f.addDataScheme("package");
         registerReceiver(actualizador,f);
         IntentFilter tiempo=new IntentFilter(Intent.ACTION_DATE_CHANGED);
+        tiempo.addAction(Intent.ACTION_TIME_TICK);
         tiempo.addAction(Intent.ACTION_TIMEZONE_CHANGED); tiempo.addAction(Intent.ACTION_TIME_CHANGED);
         registerReceiver(actualizador,tiempo); registrado=true;
-        if(iniciado) for(int i=0;i<7;i++) if(!listos[i]) cargar(i);
+        for(int i=0;i<7;i++) cargar(i);
         iniciado=true;
     }
     @Override protected void onStop() {
+        visible=false;
         if(registrado) { unregisterReceiver(actualizador); registrado=false; }
         super.onStop();
     }
@@ -89,7 +103,7 @@ public final class InicioActivity extends Activity {
         tablero.post(this::foco);
     }
     @Override protected void onPause() {
-        preferencias.edit().putInt("ultima",tarjeta).putInt("ultimaAccion",ultimaAccion).apply();
+        preferencias.edit().putInt("ultima",tarjeta).putInt("ultimaAccion",ultimaAccion).putBoolean("cuadricula14",true).apply();
         super.onPause();
     }
     private void foco() {
@@ -100,14 +114,21 @@ public final class InicioActivity extends Activity {
     private void elegir(int id) {
         if(nivel!=0) return;
         tarjeta=id; ultimaAccion=id;
-        if(id==19) { panel(1,0); return; }
-        if(id==14) { panel(3,0); return; }
+        if(id==13) { panel(1,0); return; }
+        if(id==11) { panel(3,0); return; }
+        if(id==10) {
+            int puerto=Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS);
+            if(puerto<0) { asignarDesdeConsola=true; panel(6,0); }
+            else rutas.acceso(10+puerto);
+            return;
+        }
         if(id<7) {
-            if(!rutas.app(id)) {
-                cargar(id);
-                aviso(Rutas.NOMBRES[id]+" no está disponible. Pulsa OK para reintentar.");
+            int app=orden[id];
+            if(!rutas.app(app)) {
+                cargar(app);
+                aviso(Rutas.NOMBRES[app]+" no está disponible. Pulsa OK para reintentar.");
             }
-        } else rutas.acceso(id);
+        } else rutas.acceso(id==12?15:id);
     }
     private void aviso(String msg) { Toast.makeText(this,msg,Toast.LENGTH_SHORT).show(); }
     private boolean disponible() {
@@ -131,7 +152,7 @@ public final class InicioActivity extends Activity {
     private void panel(int pantalla,int indice) {
         int previo=nivel;
         nivel=pantalla; opcion=indice;
-        if(nivel==0 && previo!=0) tarjeta=previo==3?14:19;
+        // La tarjeta que abrió el panel conserva el foco.
         if(nivel==0) {
             // Entregar el foco a la tarjeta de origen antes de retirar la vista que lo conserva.
             tablero.tarjetas[tarjeta].setFocusable(true);
@@ -142,15 +163,36 @@ public final class InicioActivity extends Activity {
         if(nivel==3) tablero.panel.mostrar("Fuentes","Inicio, televisión y entradas",FUENTES);
         if(nivel==4) tablero.panel.mostrar("Ajustes avanzados","Control del mando y recuperación",new String[]{
             "Pausar ambas redirecciones",estadoServicio(0),estadoServicio(1),
-            "Selector de fuentes de Xiaomi","Accesibilidad del televisor","Recuperar Google TV…"});
+            "Selector de fuentes de Xiaomi","Accesibilidad del televisor","Recuperar Google TV…","Más ajustes del sistema"});
         if(nivel==1) tablero.panel.mostrar("Ajustes","Televisor y preferencias",AJUSTES);
-        if(nivel==2) tablero.panel.mostrar("MOD ALEX TV",titular()?"Inicio actual según Android: MOD ALEX TV":
+        if(nivel==5) mostrarOrden();
+        if(nivel==6) tablero.panel.mostrar("HDMI de Consola","OK asigna el puerto sin cambiar la señal",HDMI);
+        if(nivel==7) tablero.panel.mostrar("Más ajustes","Funciones y recuperación",SISTEMA);
+        if(nivel==2) tablero.panel.mostrar("MOD - MELONAZO TV",titular()?"Inicio actual según Android: MOD - MELONAZO TV":
             "El sistema gestiona el botón Inicio",new String[]{
-                titular()?"Revisar el Inicio actual":"Elegir MOD ALEX TV como Inicio",
+                titular()?"Revisar el Inicio actual":"Elegir MOD - MELONAZO TV como Inicio",
                 "Selector de Inicio del sistema",
                 tablero.pistas?"Ocultar ayudas del mando":"Mostrar ayudas del mando",
                 "Ajustes avanzados"});
         foco(); tablero.post(this::foco);
+    }
+    private void actualizarTarjetas() {
+        for(int i=0;i<7;i++){
+            int app=orden[i];
+            tablero.tarjetas[i].nombre(Rutas.NOMBRES[app]);
+            tablero.tarjetas[i].actualizar(imagenes[app],listos[app]);
+        }
+    }
+    private void mostrarOrden() {
+        String[] nombres=new String[7];
+        for(int i=0;i<7;i++) nombres[i]=(i+1)+". "+Rutas.NOMBRES[borrador[i]]+(moviendo&&i==opcion?"   ↑ ↓":"");
+        tablero.panel.mostrar("Ordenar aplicaciones",moviendo?"Mueve con ↑ ↓ y guarda con OK":"OK para elegir · Atrás cancela",nombres);
+    }
+    private void seleccionarPuerto(int i) {
+        if(i<0||i>2)return;
+        preferencias.edit().putString("hdmiConsola",Rutas.ENTRADAS[i]).apply();
+        aviso("Consola asignada a "+HDMI[i]);
+        if(asignarDesdeConsola)panel(0,0);else panel(1,1);
     }
     private String estadoServicio(int n) {
         return (n==0?"Redirigir Inicio":"Redirigir Fuentes")+
@@ -158,7 +200,7 @@ public final class InicioActivity extends Activity {
     }
     private void accesibilidad() {
         try {
-            Intent i=new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            Intent i=new Intent("android.settings.ACCESSIBILITY_TV_OEM_LINK").setPackage("com.android.tv.settings");
             ResolveInfo r=getPackageManager().resolveActivity(i,PackageManager.MATCH_DEFAULT_ONLY);
             if(r!=null && r.activityInfo!=null && r.activityInfo.exported &&
                 "com.android.tv.settings".equals(r.activityInfo.packageName)) {
@@ -186,15 +228,16 @@ public final class InicioActivity extends Activity {
             if(Redireccion.activa(this,k)) { accesibilidad(); return; }
             String tipo=k==0?"Inicio":"Fuentes";
             String efecto=k==0?
-                "Al aparecer el Inicio de Google TV se abrirá MOD ALEX TV. Google TV seguirá instalado.":
+                "Al aparecer el Inicio de Google TV se abrirá MOD - MELONAZO TV. Google TV seguirá instalado.":
                 "Solo al aparecer el selector de Xiaomi se mostrará el panel propio. No cambia la señal.";
             confirmar("Redirigir "+tipo,efecto+" Detecta la actividad sin leer ventanas ni teclas. "+
-                "Activa personalmente MOD ALEX TV · "+tipo+" en Accesibilidad. Para parar, elige Pausar en este panel.",
+                "Activa personalmente MOD - MELONAZO TV · "+tipo+" en Accesibilidad. Para parar, elige Pausar en este panel.",
                 "Aceptar y abrir ajustes",()->{Redireccion.aceptar(this,k);accesibilidad();});
         } else if(n==3) {
             Redireccion.original();
             if(!rutas.selectorNativo()) { Redireccion.regreso(); aviso("Selector de Xiaomi no disponible."); }
         } else if(n==4) accesibilidad();
+        else if(n==6) panel(7,0);
         else if(n==5) {
             confirmar("Recuperar Google TV","Se pausarán las redirecciones y se abrirá Google TV. "+
                 "Para volver a usarlo siempre, elige Google TV en el selector de Inicio del sistema.",
@@ -242,9 +285,20 @@ public final class InicioActivity extends Activity {
             if(i==0) { tarjeta=0; foco(); }
             else rutas.acceso(i==1?7:i+8);
         } else if(nivel==1) {
-            if(i==5) panel(2,0);
-            else if(i==6) panel(4,0);
-            else rutas.ajustes(i==0?0:i+3);
+            if(i==0){borrador=orden.clone();moviendo=false;panel(5,0);}
+            else if(i==1){asignarDesdeConsola=false;panel(6,Math.max(0,Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)));}
+            else if(i>=2&&i<=5)rutas.ajustes(i-1);
+            else if(i==6)rutas.ajustes(0);
+            else panel(4,0);
+        } else if(nivel==5) {
+            if(!moviendo){moviendo=true;mostrarOrden();foco();}
+            else {
+                orden=borrador.clone();preferencias.edit().putString("ordenApps",Preferencias.guardar(orden)).apply();
+                moviendo=false;actualizarTarjetas();panel(1,0);
+            }
+        } else if(nivel==6) seleccionarPuerto(i);
+        else if(nivel==7) {
+            if(i<3)rutas.ajustes(i+5);else panel(2,0);
         } else if(nivel==2) {
             if(i==0) pedirInicio();
             if(i==1) selector();
@@ -267,14 +321,24 @@ public final class InicioActivity extends Activity {
         }
         if(e.getAction()==KeyEvent.ACTION_DOWN) {
             if(nivel==0) tarjeta=Navegacion.mover(Navegacion.INICIO,tarjeta,d);
-            else opcion=Navegacion.mover(nivel==1?Navegacion.AJUSTES:nivel==2?Navegacion.OPCIONES:Navegacion.FUENTES,opcion,d);
+            else {
+                int anterior=opcion;
+                if(d==Navegacion.ARRIBA)opcion=Math.max(0,opcion-1);
+                if(d==Navegacion.ABAJO)opcion=Math.min(tablero.panel.cantidad-1,opcion+1);
+                if(nivel==5 && moviendo && anterior!=opcion){
+                    Preferencias.mover(borrador,anterior,opcion);mostrarOrden();
+                }
+            }
             foco();
         }
         return true;
     }
     @Override public void onBackPressed() {
-        if(nivel==4) panel(1,6);
-        else if(nivel==2) panel(1,5);
+        if(nivel==5){moviendo=false;borrador=null;panel(1,0);}
+        else if(nivel==6){if(asignarDesdeConsola)panel(0,0);else panel(1,1);}
+        else if(nivel==7)panel(4,6);
+        else if(nivel==4) panel(1,7);
+        else if(nivel==2) panel(7,3);
         else if(nivel==1 || nivel==3) panel(0,0);
         else if(titular() || Redireccion.activa(this,0) || Redireccion.activa(this,1)) { tarjeta=0; foco(); }
         else finish();
@@ -284,7 +348,7 @@ public final class InicioActivity extends Activity {
     private void cargar(int i) {
         final int v=++version[i];
         iconos.execute(()->{
-            Bitmap bitmap=null; boolean hay=false;
+            Bitmap bitmap=null; boolean hay=false; long actual=0;
             try {
                 PackageManager pm=getPackageManager();
                 String pkg=Rutas.PAQUETES[i];
@@ -293,27 +357,31 @@ public final class InicioActivity extends Activity {
                     ActivityInfo info=pm.getActivityInfo(launch.getComponent(),0);
                     hay=info.enabled && info.applicationInfo.enabled && info.exported;
                     if(hay) {
+                        actual=pm.getPackageInfo(pkg,0).lastUpdateTime;
+                        if(actual==versionesPaquete[i] && imagenes[i]!=null)bitmap=imagenes[i];
+                        if(bitmap==null){
                         Drawable d=null;
-                        try { d=info.loadBanner(pm); } catch(RuntimeException ignored) {}
-                        if(d==null) try { d=info.applicationInfo.loadBanner(pm); } catch(RuntimeException ignored) {}
-                        boolean icono=d==null;
-                        if(icono) d=info.loadIcon(pm);
+                        try { d=info.loadIcon(pm); } catch(RuntimeException ignored) {}
+                        if(d==null) try {d=info.loadBanner(pm);} catch(RuntimeException ignored) {}
                         if(d!=null) {
-                            bitmap=Bitmap.createBitmap(320,180,Bitmap.Config.ARGB_8888);
-                            Canvas lienzo=new Canvas(bitmap); lienzo.drawColor(0xff242e38);
+                            bitmap=Bitmap.createBitmap(144,144,Bitmap.Config.ARGB_8888);
+                            Canvas lienzo=new Canvas(bitmap);
                             int ancho=Math.max(1,d.getIntrinsicWidth()),alto=Math.max(1,d.getIntrinsicHeight());
-                            float factor=icono?Math.min(126f/ancho,126f/alto):Math.min(320f/ancho,180f/alto);
+                            float factor=Math.min(138f/ancho,138f/alto);
                             int x=Math.round(ancho*factor/2),y=Math.round(alto*factor/2);
-                            d.setBounds(160-x,90-y,160+x,90+y); d.draw(lienzo);
+                            d.setBounds(72-x,72-y,72+x,72+y); d.draw(lienzo);
+                        }
                         }
                     }
                 }
             } catch (PackageManager.NameNotFoundException | RuntimeException e) { bitmap=null; }
+            final long sello=actual;
             final Bitmap imagen=bitmap;
             final boolean ok=hay;
             runOnUiThread(()->{
                 if(!isDestroyed() && version[i]==v) {
-                    listos[i]=ok; tablero.tarjetas[i].actualizar(imagen,ok);
+                    listos[i]=ok; imagenes[i]=imagen; versionesPaquete[i]=sello;
+                    if(visible) actualizarTarjetas();
                 }
             });
         });
@@ -325,9 +393,9 @@ public final class InicioActivity extends Activity {
         int n=0;
         for(boolean ok:listos) if(ok) n++;
         View v=nivel==0?tablero.tarjetas[tarjeta]:tablero.panel.filas[opcion];
-        out.println(prefijo+"MODALEXTV nivel="+nivel+" tarjeta="+tarjeta+" opcion="+opcion+
+        out.println(prefijo+"MELONAZOTV nivel="+nivel+" tarjeta="+tarjeta+" opcion="+opcion+
             " foco="+(hasWindowFocus()&&v.hasFocus()?1:0)+" apps="+n+" ultima="+ultimaAccion+
             " rol="+estadoRol()+
-            " desvioInicio="+(Redireccion.activa(this,0)?1:0)+" desvioFuentes="+(Redireccion.activa(this,1)?1:0));
+            " orden="+Preferencias.guardar(orden)+" hdmi="+Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)+" desvioInicio="+(Redireccion.activa(this,0)?1:0)+" desvioFuentes="+(Redireccion.activa(this,1)?1:0));
     }
 }

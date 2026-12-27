@@ -9,7 +9,7 @@ $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $gradle = Get-ChildItem -Path "$env:USERPROFILE\.gradle\wrapper\dists\gradle-8.13-bin\*\gradle-8.13\bin\gradle.bat" -File | Select-Object -First 1
 if (!$gradle) {throw 'No se encuentra la distribucion local de Gradle 8.13'}
 & $gradle.FullName --offline --no-daemon --console plain :app:assembleRelease
-if ($LASTEXITCODE) {throw 'Fallo la compilacion local de MOD ALEX TV'}
+if ($LASTEXITCODE) {throw 'Fallo la compilacion local de MOD - MELONAZO TV'}
 $apk = 'app\build\outputs\apk\release\app-release-unsigned.apk'
 if (!(Test-Path -LiteralPath $apk)) {throw 'Falta el APK sin firmar'}
 Write-Output "Compilado $apk"

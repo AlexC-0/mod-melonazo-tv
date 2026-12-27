@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="melonazo_negro">#0B0C0B</color>
+    <color name="melonazo_grafito">#171916</color>
+    <color name="melonazo_tarjeta">#232621</color>
+    <color name="melonazo_borde">#42473C</color>
+    <color name="melonazo_hoja">#35452B</color>
+    <color name="melonazo_oliva">#566C40</color>
+    <color name="melonazo_piel">#95B366</color>
+    <color name="melonazo_pulpa">#DFEFB5</color>
+    <color name="melonazo_crema">#F3F9DB</color>
+    <color name="melonazo_suave">#B9CE97</color>
+    <color name="melonazo_blanco">#FFFFFF</color>
+    <color name="melonazo_secundario">#C2C7BD</color>
+</resources>

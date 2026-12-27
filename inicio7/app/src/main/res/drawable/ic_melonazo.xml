@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp"
+    android:viewportWidth="128" android:viewportHeight="128">
+    <path android:fillColor="@color/melonazo_negro" android:pathData="M31,0 H97 Q128,0 128,31 V97 Q128,128 97,128 H31 Q0,128 0,97 V31 Q0,0 31,0 Z" />
+    <group android:rotation="-13" android:pivotX="64" android:pivotY="64">
+        <path android:fillColor="@color/melonazo_piel" android:pathData="M12,35 Q8,35 8,39 C10,78 34,99 64,99 C94,99 118,78 120,39 Q120,35 116,35 Z" />
+        <path android:fillColor="@color/melonazo_negro" android:pathData="M12,32 Q9,32 9,35 C12,67 33,90 64,90 C95,90 116,67 119,35 Q119,32 116,32 Z" />
+        <path android:fillColor="@color/melonazo_pulpa" android:pathData="M14,28 Q9,28 10,33 C14,66 36,85 64,85 C92,85 114,66 118,33 Q119,28 114,28 Z" />
+        <path android:fillColor="@color/melonazo_negro" android:pathData="M56,42 Q53,41 53,45 L53,67 Q53,71 56,70 L78,58 Q81,56 78,54 Z" />
+        <path android:fillColor="@color/melonazo_oliva" android:pathData="M30,44 C29,39 35,41 37,47 C40,55 32,51 30,44 Z M98,44 C99,39 93,41 91,47 C88,55 96,51 98,44 Z" />
+    </group>
+</vector>
