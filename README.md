@@ -26,6 +26,10 @@ Java, Android TV 11 / API 30. El firmware de referencia es RTM5.220609.003.2674 
 
 La actualización de la versión 1.1.0 a 2.0.0-rc.1 se verificó en el dispositivo de referencia con el mismo identificador y certificado. Se comprobaron la navegación de la cuadrícula, reconocimiento de las siete aplicaciones, guardar y cancelar la ordenación, el panel de fuentes, el selector de HDMI sin cambiar de señal, Ajustes y acceso a recuperación. El regreso mediante el evento lógico HOME desde Ajustes y YouTube funcionó en la repetición de la prueba. El primer intento desde YouTube no regresó al tablero.
 
-El arranque, la salida del reposo y las entradas físicas quedan pendientes de validación.
+En la rc.2 se confirmó el reinicio normal por el contador de actividad de Android y se observó el tablero ya visible al conectar. La salida del reposo fue observada por el propietario. El acceso desde el selector nativo Google TV Home se comprobó con el mando. La selección efectiva de cada señal HDMI y AV requiere observación adicional.
+
+Durante una reproducción iniciada por el propietario desde SmartTube, el filtro detectó audio activo y permitió conservar el Inicio de Google TV. YouTube Music se desactivó de forma reversible tras comprobar su identidad independiente. YouTube, Ajustes, el selector original de Fuentes y las siete aplicaciones elegidas conservaron sus accesos.
+
+La comparación breve de la rc.2 mostró medianas de espera de Android de 40 ms para volver al tablero y 155 ms para Ajustes, frente a 46 y 181 ms en la rc.1. El PSS conjunto de los dos launchers aumentó durante la sesión. La muestra no permite atribuir una mejora global de rendimiento ni medir la latencia visual.
 
 Proyecto independiente. Las marcas y aplicaciones de terceros pertenecen a sus titulares. La interfaz utiliza los recursos de aplicaciones ya instaladas. El repositorio distribuye el código propio y recursos de marca del proyecto.

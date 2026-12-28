@@ -7,6 +7,8 @@
 - Códigos efímeros de diagnóstico del servicio, sin información de pantalla o teclas.
 - Cuatro retornos lógicos verificados en la versión corregida desde Ajustes, YouTube y Spotify.
 - Ruta física mediante Fuentes y Google TV Home comprobada en el dispositivo.
+- Arranque tras reinicio normal verificado y protección de audio activo comprobada desde SmartTube.
+- Desactivación reversible de YouTube Music verificada sin perder accesos esenciales.
 
 ## 2.0.0-rc.1
 
