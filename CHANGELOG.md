@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.0.0-rc.2
+
+- Separación de la reserva del selector nativo respecto al retorno de Inicio.
+- Control de aperturas duplicadas con confirmación de foco y un único reintento ante otro evento exacto.
+- Códigos efímeros de diagnóstico del servicio, sin información de pantalla o teclas.
+- Cuatro retornos lógicos verificados en la versión corregida desde Ajustes, YouTube y Spotify.
+- Ruta física mediante Fuentes y Google TV Home comprobada en el dispositivo.
+
 ## 2.0.0-rc.1
 
 - Nueva identidad MOD - MELONAZO TV y paleta verde crema.

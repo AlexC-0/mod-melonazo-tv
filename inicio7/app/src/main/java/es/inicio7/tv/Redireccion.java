@@ -15,7 +15,14 @@ public abstract class Redireccion extends AccessibilityService {
     static final String PANEL="es.inicio7.tv.MOSTRAR_FUENTES";
     private static final Redireccion[] activas=new Redireccion[2];
     private static boolean reserva=false;
-    private static long proteccion;
+    private static long proteccionFuentes;
+    private static final String[] resultado={"SIN_EVENTO","SIN_EVENTO"};
+    private static final int[] confirmados={0,0};
+    static String resultado(int i){return resultado[i];}
+    static int confirmados(int i){return confirmados[i];}
+    static void tableroVisible(){
+        for(Redireccion servicio:activas)if(servicio!=null)servicio.filtro.visible();
+    }
     private final FiltroEventos filtro=new FiltroEventos();
     private int indice(){return this instanceof Fuentes?1:0;}
     private static String clave(int n){return n==1?"permisoFuentes":"permisoInicio";}
@@ -28,7 +35,7 @@ public abstract class Redireccion extends AccessibilityService {
     static boolean activa(Context c,int n) {return activas[n]!=null && permitida(c,n);}
     static void original() {reserva=true;}
     static void regreso(){
-        if(reserva){reserva=false;proteccion=SystemClock.uptimeMillis()+1500;}
+        if(reserva){reserva=false;proteccionFuentes=SystemClock.uptimeMillis()+1500;}
     }
     static boolean pausar(Context c) {
         boolean ok=c.getSharedPreferences("vista",MODE_PRIVATE).edit()
@@ -39,7 +46,7 @@ public abstract class Redireccion extends AccessibilityService {
         }
         return ok;
     }
-    @Override protected void onServiceConnected(){activas[indice()]=this;}
+    @Override protected void onServiceConnected(){activas[indice()]=this; resultado[indice()]="CONECTADO";}
     @Override public boolean onUnbind(Intent intent){
         if(activas[indice()]==this)activas[indice()]=null;
         return super.onUnbind(intent);
@@ -53,18 +60,25 @@ public abstract class Redireccion extends AccessibilityService {
         int n=indice();
         if(e==null || e.getEventType()!=AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
            !activa(this,n) || e.getPackageName()==null || e.getClassName()==null) return;
+        if(!filtro.exacto(n==1,e.getPackageName().toString(),e.getClassName().toString()))return;
         try {
             long reloj=SystemClock.uptimeMillis();
-            boolean bloqueada=reserva || reloj<proteccion ||
-                !getSystemService(PowerManager.class).isInteractive() ||
-                getSystemService(KeyguardManager.class).isKeyguardLocked() ||
-                getSystemService(AudioManager.class).isMusicActive();
-            if(!filtro.acepta(n==1,e.getPackageName().toString(),e.getClassName().toString(),
-                e.getContentChangeTypes(),e.getEventTime(),reloj,true,bloqueada))return;
-            proteccion=reloj+1700;
+            // La reserva del selector nativo pertenece únicamente a Fuentes.
+            if(n==1 && (reserva || reloj<proteccionFuentes)){resultado[n]="RESERVA";return;}
+            if(!getSystemService(PowerManager.class).isInteractive()){resultado[n]="REPOSO";return;}
+            if(getSystemService(KeyguardManager.class).isKeyguardLocked()){resultado[n]="BLOQUEADA";return;}
+            if(getSystemService(AudioManager.class).isMusicActive()){resultado[n]="AUDIO";return;}
+            String decision=filtro.decidir(n==1,e.getPackageName().toString(),e.getClassName().toString(),
+                e.getContentChangeTypes(),e.getEventTime(),reloj,true,false);
+            resultado[n]=decision;
+            boolean repetir="REINTENTO".equals(decision);
+            if(!"ACEPTADO".equals(decision)&&!repetir)return;
             Intent i=new Intent(this,InicioActivity.class).setAction(n==1?PANEL:Intent.ACTION_MAIN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(i);
-        } catch(RuntimeException ignorado) { /* Conservar la pantalla del fabricante. */ }
+            filtro.solicitado(reloj,e.getEventTime(),repetir);
+            resultado[n]=repetir?"REINTENTO_SOLICITADO":"SOLICITADO";
+            confirmados[n]++;
+        } catch(RuntimeException ignorado) {resultado[n]="ERROR_APERTURA";}
     }
 }

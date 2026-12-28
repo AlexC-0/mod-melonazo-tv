@@ -1,16 +1,40 @@
 package es.inicio7.tv;
 
-// Decisión independiente de Android. No se conserva el historial de eventos.
+// Decisión independiente de Android. Solo conserva el último intento exitoso en memoria.
 final class FiltroEventos {
     static final String GOOGLE="com.google.android.apps.tv.launcherx", TV="com.mitv.livetv";
     static final String PRINCIPAL=GOOGLE+".home.HomeActivity", SELECTOR=TV+".input.SelectInputActivity";
     private long ultimo=-5000;
-    boolean acepta(boolean fuentes, String pkg, String clase, int cambios, long instante, long ahora,
-                   boolean autorizada, boolean bloqueada) {
-        if(!autorizada || bloqueada || cambios!=0 || ahora<instante || ahora-instante>800 ||
-           ahora-ultimo<3000 || !(fuentes?TV:GOOGLE).equals(pkg) ||
-           !(fuentes?SELECTOR:PRINCIPAL).equals(clase)) return false;
-        ultimo=ahora;
+    private boolean pendiente=false, reintento=false;
+    private long evento=-1;
+    boolean exacto(boolean fuentes,String pkg,String clase){
+        return (fuentes?TV:GOOGLE).equals(pkg) && (fuentes?SELECTOR:PRINCIPAL).equals(clase);
+    }
+    String decidir(boolean fuentes,String pkg,String clase,int cambios,long instante,long ahora,
+                   boolean autorizada,boolean bloqueada){
+        if(!exacto(fuentes,pkg,clase))return "ACTIVIDAD";
+        if(!autorizada)return "PAUSA";
+        if(bloqueada)return "BLOQUEO";
+        if(cambios!=0)return "CAMBIO";
+        if(ahora<instante || ahora-instante>800)return "CADUCADO";
+        if(ahora-ultimo<3000) {
+            // Un evento nuevo y exacto puede reintentar una apertura aún sin foco, una sola vez.
+            if(pendiente && !reintento && instante>evento && ahora-ultimo>=120 && ahora-ultimo<=1200)
+                return "REINTENTO";
+            return "REPETIDO";
+        }
+        return "ACEPTADO";
+    }
+    void solicitado(long ahora,long instante,boolean repetir){
+        if(repetir)reintento=true;
+        else {ultimo=ahora;reintento=false;pendiente=true;evento=instante;}
+    }
+    void visible(){pendiente=false;}
+    void confirmado(long ahora){solicitado(ahora,ahora,false);visible();}
+    boolean acepta(boolean fuentes,String pkg,String clase,int cambios,long instante,long ahora,
+                   boolean autorizada,boolean bloqueada){
+        if(!"ACEPTADO".equals(decidir(fuentes,pkg,clase,cambios,instante,ahora,autorizada,bloqueada)))return false;
+        confirmado(ahora);
         return true;
     }
 }

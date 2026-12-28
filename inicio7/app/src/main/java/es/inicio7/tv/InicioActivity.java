@@ -102,6 +102,10 @@ public final class InicioActivity extends Activity {
         if(nivel==2 || nivel==4) panel(nivel,opcion);
         tablero.post(this::foco);
     }
+    @Override public void onWindowFocusChanged(boolean tieneFoco) {
+        super.onWindowFocusChanged(tieneFoco);
+        if(tieneFoco)Redireccion.tableroVisible();
+    }
     @Override protected void onPause() {
         preferencias.edit().putInt("ultima",tarjeta).putInt("ultimaAccion",ultimaAccion).putBoolean("cuadricula14",true).apply();
         super.onPause();
@@ -396,6 +400,7 @@ public final class InicioActivity extends Activity {
         out.println(prefijo+"MELONAZOTV nivel="+nivel+" tarjeta="+tarjeta+" opcion="+opcion+
             " foco="+(hasWindowFocus()&&v.hasFocus()?1:0)+" apps="+n+" ultima="+ultimaAccion+
             " rol="+estadoRol()+
-            " orden="+Preferencias.guardar(orden)+" hdmi="+Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)+" desvioInicio="+(Redireccion.activa(this,0)?1:0)+" desvioFuentes="+(Redireccion.activa(this,1)?1:0));
+            " orden="+Preferencias.guardar(orden)+" hdmi="+Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)+" desvioInicio="+(Redireccion.activa(this,0)?1:0)+" desvioFuentes="+(Redireccion.activa(this,1)?1:0)+
+            " ultimoInicio="+Redireccion.resultado(0)+" aperturasInicio="+Redireccion.confirmados(0));
     }
 }

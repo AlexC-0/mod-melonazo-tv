@@ -1,6 +1,6 @@
 # MOD - MELONAZO TV
 
-Interfaz nativa de Android TV para la Xiaomi MiTV-MOOR2. La versión 2.0.0-rc.1 combina siete aplicaciones elegidas y siete accesos rápidos en una pantalla controlable con cruceta.
+Interfaz nativa de Android TV para la Xiaomi MiTV-MOOR2. La versión 2.0.0-rc.2 combina siete aplicaciones elegidas y siete accesos rápidos en una pantalla controlable con cruceta.
 
 ![Marca del proyecto](docs/recursos/melonazo.svg)
 

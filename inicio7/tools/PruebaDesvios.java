@@ -23,6 +23,21 @@ public class PruebaDesvios {
             comprobar(!f.acepta(fuentes,pkg,clase,0,5300,5500,true,false));
             comprobar(f.acepta(fuentes,pkg,clase,0,9000,9100,true,false));
         }
+        FiltroEventos candidato=new FiltroEventos();
+        comprobar("ACEPTADO".equals(candidato.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5000,5100,true,false)));
+        // Sin confirmar la apertura se puede recibir de nuevo el evento legítimo.
+        comprobar("ACEPTADO".equals(candidato.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5100,5200,true,false)));
+        candidato.confirmado(5200);
+        comprobar("REPETIDO".equals(candidato.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5300,5400,true,false)));
+        comprobar("ACEPTADO".equals(candidato.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,9000,9100,true,false)));
+        FiltroEventos pendiente=new FiltroEventos();
+        pendiente.solicitado(5100,5000,false);
+        comprobar("REPETIDO".equals(pendiente.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5000,5350,true,false)));
+        comprobar("REINTENTO".equals(pendiente.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5300,5350,true,false)));
+        pendiente.solicitado(5350,5300,true);
+        comprobar("REPETIDO".equals(pendiente.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5500,5600,true,false)));
+        pendiente.solicitado(9000,8950,false);pendiente.visible();
+        comprobar("REPETIDO".equals(pendiente.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,9200,9300,true,false)));
         System.out.println("Filtro de eventos y bloqueo de bucles: "+pruebas+" casos superados.");
     }
 }

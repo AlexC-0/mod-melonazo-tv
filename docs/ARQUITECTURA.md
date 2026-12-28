@@ -14,6 +14,10 @@ La cruceta mantiene la columna al cambiar de fila. OK abre la tarjeta. Atrás ci
 
 La función de Inicio mediante redirección depende del firmware y del permiso de Accesibilidad que el usuario concede manualmente. El servicio escucha únicamente la actividad exacta de Inicio de Google TV. La alternativa de Fuentes escucha únicamente el selector nativo y se activa de forma independiente.
 
+En la Xiaomi de referencia, el selector original de Fuentes ofrece Google TV Home. Seleccionarlo con OK permite volver a MOD - MELONAZO TV cuando la redirección de Inicio está habilitada. La comprobación física coincidió con la actividad en primer plano. El mando de esa unidad carece de tecla HOME. El resolver técnico mantiene Google TV.
+
+El servicio registra en memoria únicamente un código de decisión y un contador de solicitudes. Un segundo evento exacto y reciente puede reintentar una apertura pendiente una sola vez. La llegada del tablero al foco cancela ese reintento. Los filtros de reposo, bloqueo y audio activo siguen vigentes.
+
 ## Recuperación
 
 En Ajustes avanzados, Pausar ambas redirecciones detiene los servicios propios. Recuperar Google TV pide confirmación y recupera su pantalla. El selector oficial gestiona la preferencia del Inicio. Si la aplicación falla, desactiva sus dos servicios desde Accesibilidad del sistema. El rescate específico de una unidad utiliza su copia y su registro privado, mantenidos fuera del repositorio.
