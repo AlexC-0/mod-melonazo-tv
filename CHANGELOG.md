@@ -7,6 +7,8 @@
 - Ordenación persistente con edición cancelable y selección de HDMI favorito.
 - Iconos locales acotados, actualización al cambiar paquetes y foco inmediato.
 - Accesos de recuperación y redirección existentes conservados.
+- Actualización instalada y verificada con la identidad y firma anteriores.
+- Pruebas de preferencias, foco y retorno realizadas en la TV. El retorno lógico funcionó en la repetición tras un primer fallo desde YouTube.
 
 ## 1.1.0
 

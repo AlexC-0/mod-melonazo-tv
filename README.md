@@ -22,4 +22,10 @@ Java, Android TV 11 / API 30. El firmware de referencia es RTM5.220609.003.2674 
 - [Arquitectura, uso y recuperación](docs/ARQUITECTURA.md)
 - [Registro de cambios](CHANGELOG.md)
 
+## Validación de la release candidate
+
+La actualización de la versión 1.1.0 a 2.0.0-rc.1 se verificó en el dispositivo de referencia con el mismo identificador y certificado. Se comprobaron la navegación de la cuadrícula, reconocimiento de las siete aplicaciones, guardar y cancelar la ordenación, el panel de fuentes, el selector de HDMI sin cambiar de señal, Ajustes y acceso a recuperación. El regreso mediante el evento lógico HOME desde Ajustes y YouTube funcionó en la repetición de la prueba. El primer intento desde YouTube no regresó al tablero.
+
+El arranque, la salida del reposo y las entradas físicas quedan pendientes de validación.
+
 Proyecto independiente. Las marcas y aplicaciones de terceros pertenecen a sus titulares. La interfaz utiliza los recursos de aplicaciones ya instaladas. El repositorio distribuye el código propio y recursos de marca del proyecto.
