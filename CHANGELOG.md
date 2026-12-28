@@ -7,7 +7,8 @@
 - Medición del primer dibujo y foco del panel sin consultar contenido de otras ventanas.
 - Cancelación de las cargas pendientes de iconos cuando el tablero deja de ser visible.
 - Revisión selectiva de WebContent de Xiaomi y conservación de componentes de televisión protegidos.
-- Prueba física de ambos accesos rápidos y recuperación de INPUT y SET originales al detectar un fallo del mando.
+- Prueba física de ambos accesos rápidos y recuperación de INPUT y SET originales al detectar un fallo de repetición del volumen mantenido.
+- Reinicio normal verificado con arranque de MOD y persistencia de la desactivación reversible de WebContent.
 
 ## 2.0.0-rc.2
 
