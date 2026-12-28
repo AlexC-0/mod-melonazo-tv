@@ -17,6 +17,7 @@
 !/inicio7/tools/PruebaFoco.java
 !/inicio7/tools/PruebaDesvios.java
 !/inicio7/tools/PruebaPreferencias.java
+!/inicio7/tools/PruebaTeclas.java
 **/build/
 **/.gradle/
 **/local.properties

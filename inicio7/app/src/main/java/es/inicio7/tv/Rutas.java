@@ -79,6 +79,9 @@ final class Rutas {
         if(id!=0 && accion(AJUSTES[0][0],AJUSTES[0][1])) return;
         aviso("No se han podido abrir los ajustes del televisor.");
     }
+    void dashboard(){
+        if(!accion("android.settings.SETTINGS","com.google.android.apps.tv.launcherx/.dashboard.DashboardActivity"))ajustes(0);
+    }
     boolean selectorNativo() {return fuentes();}
     private boolean fuentes() { return accion("com.android.tv.action.VIEW_INPUTS",FUENTES); }
     private boolean tv() { return principal(TV,Intent.CATEGORY_LEANBACK_LAUNCHER); }

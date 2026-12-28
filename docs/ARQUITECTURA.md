@@ -22,10 +22,14 @@ Después de un reinicio normal del dispositivo de referencia, el tablero estaba 
 
 La prueba con audio activo en SmartTube produjo el código AUDIO y conservó Google TV cuando el propietario eligió Google TV Home. El servicio mantuvo su contador de aperturas. Las pruebas sin reproducción desde Ajustes, YouTube y Spotify sí abrieron el tablero.
 
-La limpieza selectiva se realiza fuera de la aplicación con un diario privado. YouTube Music se acreditó como aplicación separada con UID propio y se desactivó para el usuario principal tras verificar las rutas esenciales. Se conserva el estado de habilitación previo para restaurarlo. Las promociones, otros servicios y las aplicaciones con posibles dependencias del sistema o del mando se conservaron.
+La limpieza selectiva se realiza fuera de la aplicación con un diario privado. YouTube Music se acreditó como aplicación separada con UID propio y se desactivó para el usuario principal tras verificar las rutas esenciales. En rc.3 se intervino individualmente sobre `com.xm.webcontent`, con UID propio, actividades WebView y sin dependencias declaradas detectadas en los componentes críticos examinados. Se conserva el estado original de habilitación de ambos paquetes para restaurarlo. Xiaomi TV+ y `com.mitv.tvhome.atv` forman parte de las protecciones, y se conservaron. La procedencia exacta de los avisos flotantes todavía debe confirmarse al observar uno.
+
+La rc.3 incorpora `PanelRapidoActivity`, una ventana de diálogo ligera que emplea las rutas existentes de Fuentes y Ajustes. Se puede abrir desde Ajustes avanzados → Accesos rápidos del mando sin activar ningún servicio adicional.
+
+`AccesosRapidos` es un servicio opcional independiente que requiere consentimiento en Accesibilidad. El filtrado se solicita únicamente cuando el usuario habilita INPUT o SET. Las demás teclas se dejan pasar. El servicio trata pulsación, liberación y repetición de cada tecla y almacena solo la última latencia técnica del panel. Desde el mismo menú, Restablecer INPUT y SET desactiva el servicio.
 
 ## Recuperación
 
-En Ajustes avanzados, Pausar ambas redirecciones detiene los servicios propios. Recuperar Google TV pide confirmación y recupera su pantalla. El selector oficial gestiona la preferencia del Inicio. Si la aplicación falla, desactiva sus dos servicios desde Accesibilidad del sistema. El rescate específico de una unidad utiliza su copia y su registro privado, mantenidos fuera del repositorio.
+En Ajustes avanzados, Pausar ambas redirecciones detiene las redirecciones de Inicio y Fuentes junto con el filtrado de INPUT y SET. En Accesos rápidos del mando, Restablecer INPUT y SET recupera únicamente las teclas originales. Recuperar Google TV pide confirmación y recupera su pantalla. El selector oficial gestiona la preferencia del Inicio. Si la aplicación falla, desactiva los servicios propios desde Accesibilidad del sistema. El rescate específico de una unidad utiliza su copia y su registro privado, mantenidos fuera del repositorio.
 
 Para volver a una versión anterior, recompila su código con un versionCode superior al instalado y firma con el certificado original. Conserva los datos de la app. El comportamiento de arranque, reposo y las entradas físicas depende del dispositivo y requiere comprobación individual.

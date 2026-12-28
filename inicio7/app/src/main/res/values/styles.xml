@@ -7,4 +7,11 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowContentOverlay">@null</item>
     </style>
+    <style name="PanelRapido" parent="android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@color/melonazo_grafito</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/melonazo_pulpa</item>
+    </style>
 </resources>

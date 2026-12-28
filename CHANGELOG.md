@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.0-rc.3
+
+- Paneles ligeros de Fuentes y Ajustes rápidos como actividades independientes.
+- Opciones de INPUT y SET por separado, con consentimiento mediante Accesibilidad y recuperación del mando original.
+- Medición del primer dibujo y foco del panel sin consultar contenido de otras ventanas.
+- Cancelación de las cargas pendientes de iconos cuando el tablero deja de ser visible.
+- Revisión selectiva de WebContent de Xiaomi y conservación de componentes de televisión protegidos.
+- Prueba física de ambos accesos rápidos y recuperación de INPUT y SET originales al detectar un fallo del mando.
+
 ## 2.0.0-rc.2
 
 - Separación de la reserva del selector nativo respecto al retorno de Inicio.

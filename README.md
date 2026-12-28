@@ -1,6 +1,6 @@
 # MOD - MELONAZO TV
 
-Interfaz nativa de Android TV para la Xiaomi MiTV-MOOR2. La versión 2.0.0-rc.2 combina siete aplicaciones elegidas y siete accesos rápidos en una pantalla controlable con cruceta.
+Interfaz nativa de Android TV para la Xiaomi MiTV-MOOR2. La versión 2.0.0-rc.3 combina siete aplicaciones elegidas y siete accesos rápidos en una pantalla controlable con cruceta.
 
 ![Marca del proyecto](docs/recursos/melonazo.svg)
 
@@ -9,6 +9,7 @@ Interfaz nativa de Android TV para la Xiaomi MiTV-MOOR2. La versión 2.0.0-rc.2 
 - Cuadrícula de dos filas y siete columnas con alto contraste y foco inmediato.
 - Orden configurable de las aplicaciones y HDMI favorito para la consola.
 - Selector de fuentes propio, acceso a Live TV y menús nativos.
+- Paneles ligeros de Fuentes y Ajustes, con accesos INPUT y SET opcionales e independientes.
 - Carga asíncrona de iconos de las aplicaciones instaladas y caché acotada.
 - Redirección de Inicio opcional mediante Accesibilidad con consentimiento local.
 
@@ -31,5 +32,9 @@ En la rc.2 se confirmó el reinicio normal por el contador de actividad de Andro
 Durante una reproducción iniciada por el propietario desde SmartTube, el filtro detectó audio activo y permitió conservar el Inicio de Google TV. YouTube Music se desactivó de forma reversible tras comprobar su identidad independiente. YouTube, Ajustes, el selector original de Fuentes y las siete aplicaciones elegidas conservaron sus accesos.
 
 La comparación breve de la rc.2 mostró medianas de espera de Android de 40 ms para volver al tablero y 155 ms para Ajustes, frente a 46 y 181 ms en la rc.1. El PSS conjunto de los dos launchers aumentó durante la sesión. La muestra no permite atribuir una mejora global de rendimiento ni medir la latencia visual.
+
+La rc.3 permite abrir directamente un panel de MOD mediante las teclas físicas INPUT y SET tras consentimiento en Accesibilidad. El panel delega las entradas y configuraciones reales en los componentes nativos. Los tiempos de dibujo y foco se registran en memoria a partir del instante del evento de tecla. La navegación por los submenús del fabricante conserva su propia latencia.
+
+En la prueba física, el propietario percibió una mejora en ambos paneles iniciales. Android registró 90 ms para INPUT y 34 ms para SET hasta dibujo y foco. La comprobación posterior de los controles del mando detectó un fallo y se recuperó la asignación original de las teclas. Los paneles siguen disponibles desde MOD. En el recorrido de prueba, las medianas de espera comunicadas por Android fueron 35 ms para el tablero y 158 ms para Ajustes. El PSS conjunto fue 124,18 MiB frente a 94,14 MiB en la referencia rc.2 de esa sesión, y descendió a 116,02 MiB tras reposo. La reducción sostenida de memoria sigue pendiente de demostración.
 
 Proyecto independiente. Las marcas y aplicaciones de terceros pertenecen a sus titulares. La interfaz utiliza los recursos de aplicaciones ya instaladas. El repositorio distribuye el código propio y recursos de marca del proyecto.
