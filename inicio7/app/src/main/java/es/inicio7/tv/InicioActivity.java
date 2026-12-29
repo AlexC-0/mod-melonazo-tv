@@ -8,14 +8,18 @@ import android.content.pm.*;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.*;
 import android.widget.Toast;
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 public final class InicioActivity extends Activity {
     private static final String[] FUENTES={"MOD - MELONAZO TV","Canales / TDT",
@@ -30,27 +34,37 @@ public final class InicioActivity extends Activity {
     private final Bitmap[] imagenes=new Bitmap[7];
     private final long[] versionesPaquete=new long[7];
     private boolean visible;
-    private ExecutorService iconos;
+    private ThreadPoolExecutor iconos;
     private final Future<?>[] trabajos=new Future<?>[7];
-    private final int[] version=new int[7];
+    private final EstadoIcono[] estadoIconos=new EstadoIcono[7];
     private final boolean[] listos=new boolean[7];
+    private final Handler entregas=new Handler(Looper.getMainLooper());
+    private final Object entregasIconos=new Object();
+    private int cargasIconos;
     private Tablero tablero;
     private Rutas rutas;
     private SharedPreferences preferencias;
     private int tarjeta, nivel, opcion, ultimaAccion=-1;
-    private boolean registrado;
+    private boolean tiempoRegistrado, paquetesRegistrados;
+    private final Runnable focoPendiente=this::foco;
     private final BroadcastReceiver actualizador=new BroadcastReceiver() {
         @Override public void onReceive(Context ctx,Intent i) {
-            if(i.getData()==null) { tablero.fecha(); return; }
+            if(i.getData()==null) return;
             String paquete=i.getData().getSchemeSpecificPart();
             for(int n=0;n<7;n++) if(Rutas.PAQUETES[n].equals(paquete)) cargar(n);
         }
     };
+    private final BroadcastReceiver reloj=new BroadcastReceiver() {
+        @Override public void onReceive(Context ctx,Intent i) { tablero.fecha(); }
+    };
     @Override protected void onCreate(Bundle estado) {
         super.onCreate(estado);
         preferencias=getSharedPreferences("vista",MODE_PRIVATE);
+        if(preferencias.contains("rapidoInput")||preferencias.contains("rapidoSet"))
+            preferencias.edit().remove("rapidoInput").remove("rapidoSet").apply();
         rutas=new Rutas(this);
         tablero=new Tablero(this);
+        for(int i=0;i<estadoIconos.length;i++)estadoIconos[i]=new EstadoIcono();
         tablero.pistas=preferencias.getBoolean("pistas",true);
         orden=Preferencias.orden(preferencias.getString("ordenApps",null));
         int anterior=preferencias.getInt("ultima",0);
@@ -66,6 +80,14 @@ public final class InicioActivity extends Activity {
             tablero.panel.filas[i].setOnClickListener(v->menu(i));
         }
         setContentView(tablero);
+        // Los cambios de paquetes se reciben también con el tablero oculto.
+        IntentFilter f=new IntentFilter();
+        f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        f.addAction(Intent.ACTION_PACKAGE_CHANGED); f.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        f.addDataScheme("package");
+        registerReceiver(actualizador,f); paquetesRegistrados=true;
+        iconos=new ThreadPoolExecutor(1,1,5,TimeUnit.SECONDS,new LinkedBlockingQueue<>());
+        iconos.allowCoreThreadTimeOut(true);
         actualizarTarjetas();
         if(PanelRapidoActivity.avanzado(getIntent())){tarjeta=13;panel(4,0);}
         else if(Redireccion.PANEL.equals(getIntent().getAction())) panel(3,0);
@@ -74,30 +96,36 @@ public final class InicioActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         visible=true;
-        iconos=Executors.newSingleThreadExecutor();
-        actualizarTarjetas();
         tablero.fecha();
-        IntentFilter f=new IntentFilter();
-        f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED);
-        f.addAction(Intent.ACTION_PACKAGE_CHANGED); f.addAction(Intent.ACTION_PACKAGE_REPLACED);
-        f.addDataScheme("package");
-        registerReceiver(actualizador,f);
         IntentFilter tiempo=new IntentFilter(Intent.ACTION_DATE_CHANGED);
         tiempo.addAction(Intent.ACTION_TIME_TICK);
         tiempo.addAction(Intent.ACTION_TIMEZONE_CHANGED); tiempo.addAction(Intent.ACTION_TIME_CHANGED);
-        registerReceiver(actualizador,tiempo); registrado=true;
-        for(int i=0;i<7;i++) cargar(i);
+        registerReceiver(reloj,tiempo); tiempoRegistrado=true;
+        for(int i=0;i<7;i++) solicitarIcono(i);
     }
     @Override protected void onStop() {
         visible=false;
         cancelarIconos();
-        if(registrado) { unregisterReceiver(actualizador); registrado=false; }
+        tablero.removeCallbacks(focoPendiente);
+        if(tiempoRegistrado) { unregisterReceiver(reloj); tiempoRegistrado=false; }
         super.onStop();
     }
-    @Override protected void onDestroy() { cancelarIconos(); super.onDestroy(); }
-    private void cancelarIconos(){
-        for(int i=0;i<7;i++){version[i]++;if(trabajos[i]!=null)trabajos[i].cancel(true);trabajos[i]=null;}
+    @Override protected void onDestroy() {
+        visible=false;
+        cancelarIconos();
         if(iconos!=null){iconos.shutdownNow();iconos=null;}
+        if(paquetesRegistrados){unregisterReceiver(actualizador);paquetesRegistrados=false;}
+        tablero.removeCallbacks(focoPendiente);
+        super.onDestroy();
+    }
+    private void cancelarIconos(){
+        for(int i=0;i<7;i++) {
+            if(trabajos[i]==null)continue;
+            estadoIconos[i].cancelar();
+            trabajos[i].cancel(true);trabajos[i]=null;
+        }
+        entregas.removeCallbacksAndMessages(entregasIconos);
+        if(iconos!=null)iconos.purge();
     }
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i); setIntent(i);
@@ -109,20 +137,33 @@ public final class InicioActivity extends Activity {
         super.onResume();
         Redireccion.regreso();
         if(nivel==2 || nivel==4 || nivel==8) panel(nivel,opcion);
-        tablero.post(this::foco);
+        else solicitarFoco();
     }
     @Override public void onWindowFocusChanged(boolean tieneFoco) {
         super.onWindowFocusChanged(tieneFoco);
-        if(tieneFoco)Redireccion.tableroVisible();
+        if(tieneFoco){
+            Redireccion.tableroVisible();
+            if(tablero!=null){
+                View destino=nivel==0?tablero.tarjetas[tarjeta]:tablero.panel.filas[opcion];
+                if(!destino.hasFocus())solicitarFoco();
+            }
+        }
     }
     @Override protected void onPause() {
-        preferencias.edit().putInt("ultima",tarjeta).putInt("ultimaAccion",ultimaAccion).putBoolean("cuadricula14",true).apply();
+        if(preferencias.getInt("ultima",-1)!=tarjeta || preferencias.getInt("ultimaAccion",-2)!=ultimaAccion ||
+           !preferencias.getBoolean("cuadricula14",false))
+            preferencias.edit().putInt("ultima",tarjeta).putInt("ultimaAccion",ultimaAccion).putBoolean("cuadricula14",true).apply();
         super.onPause();
     }
     private void foco() {
         if(isDestroyed() || isFinishing()) return;
         View v=nivel==0 ? tablero.tarjetas[tarjeta] : tablero.panel.filas[opcion];
         v.requestFocus();
+    }
+    private void solicitarFoco(){
+        foco();
+        tablero.removeCallbacks(focoPendiente);
+        tablero.post(focoPendiente);
     }
     private void elegir(int id) {
         if(nivel!=0) return;
@@ -163,7 +204,6 @@ public final class InicioActivity extends Activity {
         } catch(RuntimeException e) { return false; }
     }
     private void panel(int pantalla,int indice) {
-        int previo=nivel;
         nivel=pantalla; opcion=indice;
         // La tarjeta que abrió el panel conserva el foco.
         if(nivel==0) {
@@ -175,9 +215,9 @@ public final class InicioActivity extends Activity {
         for(View t:tablero.tarjetas) t.setFocusable(nivel==0);
         if(nivel==3) tablero.panel.mostrar("Fuentes","Inicio, televisión y entradas",FUENTES);
         if(nivel==4) tablero.panel.mostrar("Ajustes avanzados","Control del mando y recuperación",new String[]{
-            "Pausar redirecciones y accesos rápidos",estadoServicio(0),estadoServicio(1),
+            "Pausar redirecciones",estadoServicio(0),estadoServicio(1),
             "Selector de fuentes de Xiaomi","Accesibilidad del televisor","Recuperar Google TV…","Más ajustes del sistema","Accesos rápidos del mando"});
-        if(nivel==8) tablero.panel.mostrar("Accesos rápidos","Activa cada tecla solo si lo deseas",new String[]{estadoRapido(0),estadoRapido(1),"Vista rápida de Fuentes","Vista rápida de Ajustes","Restablecer INPUT y SET","Accesibilidad del televisor"});
+        if(nivel==8) tablero.panel.mostrar("Accesos rápidos","El mando conserva sus teclas originales",new String[]{"INPUT original","SET original","Vista rápida de Fuentes","Vista rápida de Ajustes","Volver a Ajustes avanzados","Accesibilidad del televisor"});
         if(nivel==1) tablero.panel.mostrar("Ajustes","Televisor y preferencias",AJUSTES);
         if(nivel==5) mostrarOrden();
         if(nivel==6) tablero.panel.mostrar("HDMI de Consola","OK asigna el puerto sin cambiar la señal",HDMI);
@@ -188,7 +228,7 @@ public final class InicioActivity extends Activity {
                 "Selector de Inicio del sistema",
                 tablero.pistas?"Ocultar ayudas del mando":"Mostrar ayudas del mando",
                 "Ajustes avanzados"});
-        foco(); tablero.post(this::foco);
+        solicitarFoco();
     }
     private void actualizarTarjetas() {
         for(int i=0;i<7;i++){
@@ -208,22 +248,17 @@ public final class InicioActivity extends Activity {
         aviso("Consola asignada a "+HDMI[i]);
         if(asignarDesdeConsola)panel(0,0);else panel(1,1);
     }
-    private String estadoRapido(int n){
-        return (n==0?"INPUT rápido":"SET rápido")+(AccesosRapidos.habilitado(this,n)?
-            (AccesosRapidos.vinculado()?"  ·  Activo":"  ·  Pendiente de Accesibilidad"):"  ·  Original");
-    }
     private void vistaRapida(int n){
-        startActivity(new Intent(this,PanelRapidoActivity.class).setAction(n==0?PanelRapidoActivity.INPUT:PanelRapidoActivity.SET));
+        startActivity(new Intent(this,PanelRapidoActivity.class).setAction(n==0?PanelRapidoActivity.INPUT:PanelRapidoActivity.SET)
+            .putExtra("evento",SystemClock.uptimeMillis()));
     }
     private void menuRapido(int n){
-        if(n==0||n==1){
-            if(AccesosRapidos.habilitado(this,n)){AccesosRapidos.activar(this,n,false);panel(8,n);return;}
-            confirmar(n==0?"Activar INPUT rápido":"Activar SET rápido",
-                "Android permite filtrar esta tecla mediante Accesibilidad. Las otras teclas conservan su función. "+
-                "Si notas problemas de volumen o navegación, restablece ambos accesos en este menú.",
-                "Activar",()->{AccesosRapidos.activar(this,n,true);panel(8,n);if(!AccesosRapidos.vinculado())accesibilidad();});
-        } else if(n==2||n==3)vistaRapida(n-2);
-        else if(n==4){AccesosRapidos.pausar(this);panel(8,0);}
+        if(n==0){
+            Redireccion.original();
+            if(!rutas.selectorNativo()){Redireccion.regreso();aviso("Selector de Xiaomi no disponible.");}
+        }else if(n==1)rutas.dashboard();
+        else if(n==2||n==3)vistaRapida(n-2);
+        else if(n==4)panel(4,7);
         else accesibilidad();
     }
     private String estadoServicio(int n) {
@@ -252,7 +287,7 @@ public final class InicioActivity extends Activity {
     }
     private void avanzado(int n) {
         if(n==0) {
-            boolean ok=AccesosRapidos.pausar(this);ok=Redireccion.pausar(this)&&ok;
+            boolean ok=Redireccion.pausar(this);
             panel(4,0);
             aviso(ok?"Redirecciones en pausa":"Revisa los servicios en Accesibilidad.");
         } else if(n==1 || n==2) {
@@ -275,7 +310,7 @@ public final class InicioActivity extends Activity {
             confirmar("Recuperar Google TV","Se pausarán las redirecciones y se abrirá Google TV. "+
                 "Para volver a usarlo siempre, elige Google TV en el selector de Inicio del sistema.",
                 "Pausar y abrir Google TV",()->{
-                    boolean ok=AccesosRapidos.pausar(this);if(Redireccion.pausar(this)&&ok) {panel(0,0);rutas.google();}
+                    if(Redireccion.pausar(this)) {panel(0,0);rutas.google();}
                     else aviso("Antes, desactiva los dos servicios en Accesibilidad.");
                 });
         }
@@ -381,11 +416,17 @@ public final class InicioActivity extends Activity {
 
     // Los recursos se descodifican a tamaño de tarjeta en un único hilo. Nada de red ni de almacenamiento.
     private void cargar(int i) {
-        if(!visible||iconos==null)return;
-        final int v=++version[i];
-        if(trabajos[i]!=null)trabajos[i].cancel(true);
+        estadoIconos[i].invalidar();
+        if(trabajos[i]!=null){trabajos[i].cancel(true);trabajos[i]=null;}
+        if(iconos!=null)iconos.purge();
+        solicitarIcono(i);
+    }
+    private void solicitarIcono(int i) {
+        if(!visible||iconos==null||!estadoIconos[i].pendiente()||trabajos[i]!=null)return;
+        final int v=estadoIconos[i].empezar();
         final Bitmap cache=imagenes[i];
         final long versionCache=versionesPaquete[i];
+        cargasIconos++;
         trabajos[i]=iconos.submit(()->{
             Bitmap bitmap=null; boolean hay=false; long actual=0;
             try {
@@ -418,12 +459,14 @@ public final class InicioActivity extends Activity {
             final Bitmap imagen=bitmap;
             final boolean ok=hay;
             if(Thread.currentThread().isInterrupted())return;
-            runOnUiThread(()->{
-                if(!isDestroyed() && visible && version[i]==v) {
+            entregas.postAtTime(()->{
+                if(!isDestroyed() && visible && estadoIconos[i].completar(v,ok)) {
+                    trabajos[i]=null;
                     listos[i]=ok; imagenes[i]=imagen; versionesPaquete[i]=sello;
-                    if(visible) actualizarTarjetas();
+                    for(int pos=0;pos<orden.length;pos++)
+                        if(orden[pos]==i)tablero.tarjetas[pos].actualizar(imagen,ok);
                 }
-            });
+            },entregasIconos,SystemClock.uptimeMillis());
         });
     }
 
@@ -433,11 +476,13 @@ public final class InicioActivity extends Activity {
         int n=0;
         for(boolean ok:listos) if(ok) n++;
         View v=nivel==0?tablero.tarjetas[tarjeta]:tablero.panel.filas[opcion];
+        int bytes=0;
+        for(Bitmap b:imagenes)if(b!=null)bytes+=b.getAllocationByteCount();
         out.println(prefijo+"MELONAZOTV nivel="+nivel+" tarjeta="+tarjeta+" opcion="+opcion+
             " foco="+(hasWindowFocus()&&v.hasFocus()?1:0)+" apps="+n+" ultima="+ultimaAccion+
             " rol="+estadoRol()+
             " orden="+Preferencias.guardar(orden)+" hdmi="+Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)+" desvioInicio="+(Redireccion.activa(this,0)?1:0)+" desvioFuentes="+(Redireccion.activa(this,1)?1:0)+
             " ultimoInicio="+Redireccion.resultado(0)+" aperturasInicio="+Redireccion.confirmados(0)+
-            " rapidoInput="+(AccesosRapidos.habilitado(this,0)?1:0)+" rapidoSet="+(AccesosRapidos.habilitado(this,1)?1:0)+" rapidoVinculado="+(AccesosRapidos.vinculado()?1:0));
+            " rapidoInput=0 rapidoSet=0 rapidoVinculado=0 cargasIconos="+cargasIconos+" bytesIconos="+bytes);
     }
 }

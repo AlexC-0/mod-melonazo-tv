@@ -8,7 +8,6 @@ import android.content.Intent;
 public final class Pausa extends BroadcastReceiver {
     @Override public void onReceive(Context c,Intent i) {
         if(i==null || !"es.inicio7.tv.PAUSA".equals(i.getAction()))return;
-        boolean rapidos=AccesosRapidos.pausar(c);
-        if(Redireccion.pausar(c)&&rapidos)setResultCode(1501);
+        if(Redireccion.pausar(c))setResultCode(1501);
     }
 }

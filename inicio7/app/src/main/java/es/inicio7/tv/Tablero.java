@@ -1,7 +1,9 @@
 package es.inicio7.tv;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.*;
+import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -43,6 +45,7 @@ final class Tablero extends FrameLayout {
     final Panel panel;
     boolean pistas=true;
     String fecha;
+    private final SimpleDateFormat formatoFecha=new SimpleDateFormat("EEEE, d 'de' MMMM",new Locale("es","ES"));
     float unidad,dx,dy;
     private Shader brillo;
     private final android.graphics.drawable.Drawable marca=getContext().getDrawable(R.drawable.ic_melonazo);
@@ -65,9 +68,10 @@ final class Tablero extends FrameLayout {
         fecha();
     }
     void fecha() {
-        String f=new SimpleDateFormat("EEEE, d 'de' MMMM",new Locale("es","ES")).format(new Date());
-        fecha=Character.toUpperCase(f.charAt(0))+f.substring(1);
-        invalidate();
+        formatoFecha.setTimeZone(java.util.TimeZone.getDefault());
+        String f=formatoFecha.format(new Date());
+        String hoy=Character.toUpperCase(f.charAt(0))+f.substring(1);
+        if(!hoy.equals(fecha)){fecha=hoy;invalidate();}
     }
     private void situar(View v,float x,float y,float w,float h) {
         int l=Math.round(dx+x*unidad), t=Math.round(dy+y*unidad);
@@ -122,7 +126,6 @@ final class Tablero extends FrameLayout {
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         private final Path figura;
         private final RectF destino=new RectF();
-        private final Path recorte=new Path();
         private Bitmap imagen;
         private boolean disponible=true;
         Tarjeta(Context ctx,int id,String nombre) {
@@ -131,12 +134,17 @@ final class Tablero extends FrameLayout {
             setContentDescription(nombre); setFocusable(true); setClickable(true);
             setDefaultFocusHighlightEnabled(false);
         }
-        void nombre(String texto) {titulo=texto;}
-        void actualizar(Bitmap b,boolean hay) {
-            imagen=b; disponible=hay;
-            setContentDescription(disponible?titulo:titulo+", no disponible. Pulsa OK para reintentar");
-            invalidate();
+        void nombre(String texto) {
+            if(titulo.equals(texto))return;
+            titulo=texto;
+            describir();invalidate();
         }
+        void actualizar(Bitmap b,boolean hay) {
+            if(imagen==b&&disponible==hay)return;
+            imagen=b; disponible=hay;
+            describir();invalidate();
+        }
+        private void describir(){setContentDescription(disponible?titulo:titulo+", no disponible. Pulsa OK para reintentar");}
         @Override public CharSequence getAccessibilityClassName() { return "android.widget.Button"; }
         @Override protected void onFocusChanged(boolean f,int dir,Rect anterior) {
             super.onFocusChanged(f,dir,anterior);
@@ -184,32 +192,30 @@ final class Tablero extends FrameLayout {
         String titulo,subtitulo;
         int cantidad;
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        final android.graphics.drawable.GradientDrawable normal, activo;
         Panel(Context ctx) {
             super(ctx); setBackgroundColor(0xc00b0c0b); setWillNotDraw(false);
-            normal=fondo(0xff232621); activo=fondo(ACENTO);
             for(int i=0;i<filas.length;i++) {
                 android.widget.TextView t=new android.widget.TextView(ctx);
                 t.setGravity(Gravity.CENTER_VERTICAL); t.setTypeface(MEDIUM);
                 t.setSingleLine(true); t.setEllipsize(TextUtils.TruncateAt.END);
                 t.setFocusable(true); t.setClickable(true); t.setDefaultFocusHighlightEnabled(false);
-                t.setOnFocusChangeListener((v,f)->pintar((android.widget.TextView)v,f));
-                pintar(t,false); filas[i]=t; addView(t);
+                StateListDrawable estado=new StateListDrawable();
+                estado.addState(new int[]{android.R.attr.state_focused},fondo(ACENTO));
+                estado.addState(new int[]{},fondo(0xff232621));
+                t.setBackground(estado);
+                t.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused},{}},new int[]{FONDO,TINTA}));
+                filas[i]=t; addView(t);
             }
         }
         private android.graphics.drawable.GradientDrawable fondo(int color) {
             android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
             d.setCornerRadius(8*getResources().getDisplayMetrics().density); d.setColor(color); return d;
         }
-        void pintar(android.widget.TextView v,boolean f) {
-            v.setBackground(f?activo.getConstantState().newDrawable():normal.getConstantState().newDrawable());
-            v.setTextColor(f?FONDO:TINTA);
-        }
         void mostrar(String title,String subtitle,String[] items) {
             titulo=title; subtitulo=subtitle; cantidad=items.length;
             for(int i=0;i<filas.length;i++) {
                 filas[i].setVisibility(i<cantidad?VISIBLE:GONE);
-                if(i<cantidad) filas[i].setText(items[i]);
+                if(i<cantidad&&!TextUtils.equals(filas[i].getText(),items[i])) filas[i].setText(items[i]);
             }
             setVisibility(VISIBLE); requestLayout(); invalidate();
         }

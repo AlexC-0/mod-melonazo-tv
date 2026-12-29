@@ -1,5 +1,15 @@
 # Cambios
 
+## 2.0.0-rc.4
+
+- Retirada del servicio de filtrado global de INPUT y SET y de sus opciones de activación. Se mantienen los paneles propios y las rutas nativas.
+- Reutilización de la caché de siete iconos. Las cargas se invalidan por cambios de paquete, se cancelan al ocultar el tablero y se limitan a una por icono.
+- Un solo trabajador bajo demanda, cancelación de entregas pendientes, actualización individual de tarjetas y reutilización de fondos sensibles al foco.
+- Cancelación del observador de dibujo del panel rápido y eliminación de escrituras redundantes de preferencias.
+- Pruebas de estados de caché, cancelación, foco y compatibilidad de las preferencias.
+- Comprobación automática del retroceso rc.3 tras un fallo de foco en la primera rc.4. Revisión 16 con recuperación del foco al obtener la ventana y redistribución del panel.
+- Revisión 16 instalada y verificada. Dos recorridos completos, caché de siete cargas, retorno físico y repetición del volumen confirmados. La comparación de PSS muestra mayor consumo absoluto y estabilidad entre recorridos.
+
 ## 2.0.0-rc.3
 
 - Paneles ligeros de Fuentes y Ajustes rápidos como actividades independientes.

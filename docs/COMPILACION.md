@@ -19,4 +19,4 @@ Get-FileHash MOD-MELONAZO-TV.apk -Algorithm SHA256
 
 El comando solicita la contraseña. Mantén las claves fuera del repositorio. Antes de actualizar comprueba el identificador de paquete, el certificado y el versionCode. Usa ADB únicamente con un dispositivo propio identificado y autorizado.
 
-Las pruebas Java de foco y preferencias se encuentran en `inicio7/tools`. Compila los tres programas con las clases `Navegacion`, `Preferencias` y `FiltroEventos` y ejecútalos con el JDK. No requieren una televisión.
+Las pruebas Java de foco, preferencias, redirección y caché se encuentran en `inicio7/tools`. Compila `PruebaFoco`, `PruebaPreferencias`, `PruebaDesvios` y `PruebaIconos` con las clases `Navegacion`, `Preferencias`, `FiltroEventos` y `EstadoIcono` y ejecútalos con el JDK. No requieren una televisión.

@@ -5,6 +5,7 @@
 - `Navegacion` y `Preferencias` contienen la lógica de posición, orden y migración.
 - `Rutas` concentra las actividades del fabricante, las siete aplicaciones y el selector de entradas. La entrada directa se valida en TvInputManager antes de solicitarla.
 - `Redireccion` usa eventos de cambio de actividad y requiere consentimiento desde Accesibilidad. `FiltroEventos` limita destinos y repeticiones.
+- `EstadoIcono` controla la revisión y validez de la carga de cada icono. Cada resultado se acepta únicamente si coincide con la solicitud vigente.
 
 El paquete estable es `es.inicio7.tv`. La actualización conserva el componente `.InicioActivity` y el almacén de preferencias `vista`.
 
@@ -26,10 +27,14 @@ La limpieza selectiva se realiza fuera de la aplicación con un diario privado. 
 
 La rc.3 incorpora `PanelRapidoActivity`, una ventana de diálogo ligera que emplea las rutas existentes de Fuentes y Ajustes. Se puede abrir desde Ajustes avanzados → Accesos rápidos del mando sin activar ningún servicio adicional.
 
-`AccesosRapidos` es un servicio opcional independiente que requiere consentimiento en Accesibilidad. El filtrado se solicita únicamente cuando el usuario habilita INPUT o SET. Las demás teclas se dejan pasar. El servicio trata pulsación, liberación y repetición de cada tecla y almacena solo la última latencia técnica del panel. Desde el mismo menú, Restablecer INPUT y SET desactiva el servicio.
+La prueba del servicio de filtrado global opcional en rc.3 alteró la repetición nativa del volumen mantenido. En rc.4 se elimina ese servicio del manifiesto y del código. INPUT y SET se entregan a la política original del fabricante; los paneles ligeros son accesibles desde MOD. La opción de panel SET intenta la actividad de Xiaomi y avisa cuando es necesario recurrir a Ajustes generales. El panel rápido mide la duración desde la solicitud local hasta dibujo y foco, y esta métrica es distinta de la latencia del mando.
+
+El trabajador de iconos es único por actividad, con cierre automático del hilo inactivo. Los eventos de modificación de paquetes invalidan únicamente el recurso afectado, incluso si el tablero está oculto. Las tareas obsoletas y sus entregas se cancelan al detener la actividad y la caché conserva siete bitmaps de 144 × 144 como máximo. Los indicadores internos permiten comprobar las solicitudes realizadas y los bytes de la caché. Los fondos sensibles al foco se crean una vez por fila.
+
+La revisión 16 vuelve a comprobar el foco de la tarjeta o fila correspondiente cuando la ventana recupera el primer plano. Se mantiene la solicitud de redistribución del panel y la actualización de zona horaria del formateador de fecha. Con el recorrido físico y automatizado descrito en README se acreditaron siete cargas de iconos y una actividad al terminar el reposo. La causa precisa de la demora nativa y la identidad del propietario de la barra de volumen siguen indeterminadas con las consultas de lectura admitidas.
 
 ## Recuperación
 
-En Ajustes avanzados, Pausar ambas redirecciones detiene las redirecciones de Inicio y Fuentes junto con el filtrado de INPUT y SET. En Accesos rápidos del mando, Restablecer INPUT y SET recupera únicamente las teclas originales. Recuperar Google TV pide confirmación y recupera su pantalla. El selector oficial gestiona la preferencia del Inicio. Si la aplicación falla, desactiva los servicios propios desde Accesibilidad del sistema. El rescate específico de una unidad utiliza su copia y su registro privado, mantenidos fuera del repositorio.
+En Ajustes avanzados, Pausar redirecciones detiene los servicios de Inicio y Fuentes. Recuperar Google TV pide confirmación y recupera su pantalla. El selector oficial gestiona la preferencia del Inicio. Si la aplicación falla, desactiva los servicios propios desde Accesibilidad del sistema. El rescate específico de una unidad utiliza su copia y su registro privado, mantenidos fuera del repositorio.
 
 Para volver a una versión anterior, recompila su código con un versionCode superior al instalado y firma con el certificado original. Conserva los datos de la app. El comportamiento de arranque, reposo y las entradas físicas depende del dispositivo y requiere comprobación individual.

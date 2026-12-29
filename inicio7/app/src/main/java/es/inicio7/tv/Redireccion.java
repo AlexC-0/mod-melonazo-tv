@@ -39,7 +39,8 @@ public abstract class Redireccion extends AccessibilityService {
     }
     static boolean pausar(Context c) {
         boolean ok=c.getSharedPreferences("vista",MODE_PRIVATE).edit()
-            .putBoolean(clave(0),false).putBoolean(clave(1),false).commit();
+            .putBoolean(clave(0),false).putBoolean(clave(1),false)
+            .remove("rapidoInput").remove("rapidoSet").commit();
         reserva=false;
         for(Redireccion servicio:activas) if(servicio!=null) {
             try {servicio.disableSelf();} catch(RuntimeException ignored) {ok=false;}

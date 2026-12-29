@@ -80,7 +80,10 @@ final class Rutas {
         aviso("No se han podido abrir los ajustes del televisor.");
     }
     void dashboard(){
-        if(!accion("android.settings.SETTINGS","com.google.android.apps.tv.launcherx/.dashboard.DashboardActivity"))ajustes(0);
+        if(!accion("android.settings.SETTINGS","com.google.android.apps.tv.launcherx/.dashboard.DashboardActivity")){
+            aviso("El panel SET de Xiaomi no está disponible desde MOD. Se abren Ajustes generales.");
+            ajustes(0);
+        }
     }
     boolean selectorNativo() {return fuentes();}
     private boolean fuentes() { return accion("com.android.tv.action.VIEW_INPUTS",FUENTES); }

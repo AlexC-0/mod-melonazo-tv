@@ -22,8 +22,9 @@ public final class PanelRapidoActivity extends Activity {
     private static final String AVANZADOS="es.inicio7.tv.RAPIDO_AVANZADOS";
     private static final String[] FUENTES={"MOD - MELONAZO TV","Canales / TDT","HDMI 1","HDMI 2","HDMI 3","AV","Fuentes originales"};
     private static final String[] AJUSTES={"Imagen","Sonido","Red","Bluetooth","Ajustes generales","Ajustes avanzados","Panel original de SET"};
-    static long[] tiempos={-1,-1}; // Solo última latencia de dibujo y foco de cada tecla.
     private LinearLayout contenido;
+    private android.view.ViewTreeObserver.OnDrawListener observador;
+    private final Runnable retirarDibujo=this::limpiarObservador;
     private Rutas rutas;
     private boolean input,dibujado;
     private long instanteDibujo=-1;
@@ -37,6 +38,15 @@ public final class PanelRapidoActivity extends Activity {
         configurar(getIntent());
     }
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);configurar(i);}
+    @Override protected void onDestroy(){limpiarObservador();super.onDestroy();}
+    private void limpiarObservador(){
+        if(contenido!=null){
+            contenido.removeCallbacks(retirarDibujo);
+            if(observador!=null&&contenido.getViewTreeObserver().isAlive())
+                contenido.getViewTreeObserver().removeOnDrawListener(observador);
+        }
+        observador=null;
+    }
     private int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private GradientDrawable fondo(int color){
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(10));return d;
@@ -51,6 +61,7 @@ public final class PanelRapidoActivity extends Activity {
         v.setGravity(Gravity.CENTER_VERTICAL);return v;
     }
     private void configurar(Intent i){
+        limpiarObservador();
         input=INPUT.equals(i.getAction());
         if(!input&&!SET.equals(i.getAction())){finish();return;}
         evento=i.getLongExtra("evento",-1);dibujado=false;instanteDibujo=-1;latencia=-1;seleccionado=0;
@@ -77,21 +88,22 @@ public final class PanelRapidoActivity extends Activity {
         getWindow().setLayout(Math.min(dp(370),getResources().getDisplayMetrics().widthPixels-dp(40)),WindowManager.LayoutParams.WRAP_CONTENT);
         if(primera!=null)primera.requestFocus();
         final View raiz=contenido;
-        raiz.getViewTreeObserver().addOnDrawListener(new android.view.ViewTreeObserver.OnDrawListener(){
+        observador=new android.view.ViewTreeObserver.OnDrawListener(){
             @Override public void onDraw(){
                 if(!dibujado && raiz==contenido){
                     dibujado=true;instanteDibujo=SystemClock.uptimeMillis();
                     completarMedida();
-                    raiz.post(()->{if(raiz.getViewTreeObserver().isAlive())raiz.getViewTreeObserver().removeOnDrawListener(this);});
+                    raiz.post(retirarDibujo);
                 }
             }
-        });
+        };
+        raiz.getViewTreeObserver().addOnDrawListener(observador);
     }
     private void completarMedida(){
         // Primer dibujo y foco pueden llegar en distinto orden.
         if(!dibujado || !hasWindowFocus() || contenido==null || contenido.findFocus()==null || latencia>=0)return;
         long ahora=Math.max(instanteDibujo,SystemClock.uptimeMillis());
-        if(evento>=0&&ahora>=evento){latencia=ahora-evento;tiempos[input?0:1]=latencia;}
+        if(evento>=0&&ahora>=evento)latencia=ahora-evento;
     }
     @Override public void onWindowFocusChanged(boolean foco){
         super.onWindowFocusChanged(foco);
