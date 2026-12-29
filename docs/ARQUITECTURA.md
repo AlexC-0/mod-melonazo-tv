@@ -9,6 +9,10 @@
 
 El paquete estable es `es.inicio7.tv`. La actualización conserva el componente `.InicioActivity` y el almacén de preferencias `vista`.
 
+## Diseño
+
+El tablero se dibuja en una cuadrícula de siete columnas por dos filas. Las tarjetas conservan la posición de foco mediante cambios inmediatos de contorno y una paleta verde y crema sobre fondo oscuro. Las dimensiones se escalan al área de pantalla disponible. Las preferencias conservan el orden de las aplicaciones y el puerto HDMI elegido. La marca, los pictogramas y las vistas de los paneles se dibujan con recursos propios.
+
 ## Uso
 
 La cruceta mantiene la columna al cambiar de fila. OK abre la tarjeta. Atrás cierra el panel. En Ajustes, Ordenar aplicaciones permite elegir una aplicación, moverla y confirmar con OK. Atrás cancela la edición. HDMI de Consola guarda el identificador de entrada elegido sin cambiar la señal. Fuentes permite volver al tablero y elegir las entradas.
@@ -31,7 +35,7 @@ La prueba del servicio de filtrado global opcional en rc.3 alteró la repetició
 
 El trabajador de iconos es único por actividad, con cierre automático del hilo inactivo. Los eventos de modificación de paquetes invalidan únicamente el recurso afectado, incluso si el tablero está oculto. Las tareas obsoletas y sus entregas se cancelan al detener la actividad y la caché conserva siete bitmaps de 144 × 144 como máximo. Los indicadores internos permiten comprobar las solicitudes realizadas y los bytes de la caché. Los fondos sensibles al foco se crean una vez por fila.
 
-La revisión 16 vuelve a comprobar el foco de la tarjeta o fila correspondiente cuando la ventana recupera el primer plano. Se mantiene la solicitud de redistribución del panel y la actualización de zona horaria del formateador de fecha. Con el recorrido físico y automatizado descrito en README se acreditaron siete cargas de iconos y una actividad al terminar el reposo. La causa precisa de la demora nativa y la identidad del propietario de la barra de volumen siguen indeterminadas con las consultas de lectura admitidas.
+La revisión 16 vuelve a comprobar el foco de la tarjeta o fila correspondiente cuando la ventana recupera el primer plano. Se mantiene la solicitud de redistribución del panel y la actualización de zona horaria del formateador de fecha. Con el recorrido físico y automatizado descrito en [Validación](VALIDACION.md) se acreditaron siete cargas de iconos y una actividad al terminar el reposo. La causa precisa de la demora nativa y la identidad del propietario de la barra de volumen siguen indeterminadas con las consultas de lectura admitidas.
 
 ## Recuperación
 

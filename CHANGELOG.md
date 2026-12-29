@@ -9,6 +9,9 @@
 - Pruebas de estados de caché, cancelación, foco y compatibilidad de las preferencias.
 - Comprobación automática del retroceso rc.3 tras un fallo de foco en la primera rc.4. Revisión 16 con recuperación del foco al obtener la ventana y redistribución del panel.
 - Revisión 16 instalada y verificada. Dos recorridos completos, caché de siete cargas, retorno físico y repetición del volumen confirmados. La comparación de PSS muestra mayor consumo absoluto y estabilidad entre recorridos.
+- Validación autónoma de cierre con selección lógica AV, rutas reconocidas, HOME lógico, arranque normal y persistencia de los estados protegidos.
+- Observación acotada de avisos del firmware. El origen comercial sigue sin identificarse y se conservan los estados de limpieza.
+- Empaquetado reproducible con fechas ZIP fijas, captura real del tablero y documentación consolidada para la entrega local de portfolio.
 
 ## 2.0.0-rc.3
 
