@@ -190,7 +190,7 @@ final class Tablero extends FrameLayout {
     static final class Panel extends FrameLayout {
         final android.widget.TextView[] filas=new android.widget.TextView[9];
         String titulo,subtitulo;
-        int cantidad;
+        int cantidad,actualizaciones,reusos;
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         Panel(Context ctx) {
             super(ctx); setBackgroundColor(0xc00b0c0b); setWillNotDraw(false);
@@ -212,12 +212,20 @@ final class Tablero extends FrameLayout {
             d.setCornerRadius(8*getResources().getDisplayMetrics().density); d.setColor(color); return d;
         }
         void mostrar(String title,String subtitle,String[] items) {
+            boolean cabecera=!TextUtils.equals(titulo,title)||!TextUtils.equals(subtitulo,subtitle);
+            boolean estructura=cantidad!=items.length;
+            boolean cambios=cabecera||estructura||getVisibility()!=VISIBLE;
             titulo=title; subtitulo=subtitle; cantidad=items.length;
             for(int i=0;i<filas.length;i++) {
-                filas[i].setVisibility(i<cantidad?VISIBLE:GONE);
-                if(i<cantidad&&!TextUtils.equals(filas[i].getText(),items[i])) filas[i].setText(items[i]);
+                int visibilidad=i<cantidad?VISIBLE:GONE;
+                if(filas[i].getVisibility()!=visibilidad){filas[i].setVisibility(visibilidad);cambios=true;}
+                if(i<cantidad&&!TextUtils.equals(filas[i].getText(),items[i])){filas[i].setText(items[i]);cambios=true;}
             }
-            setVisibility(VISIBLE); requestLayout(); invalidate();
+            if(!cambios){reusos++;return;}
+            actualizaciones++;
+            if(getVisibility()!=VISIBLE)setVisibility(VISIBLE);
+            if(estructura)requestLayout();
+            if(cabecera||estructura)invalidate();
         }
         @Override protected void onLayout(boolean cambio,int l,int t,int r,int b) {
             float u=(r-l)/960f;

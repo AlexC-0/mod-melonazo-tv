@@ -23,6 +23,10 @@ public abstract class Redireccion extends AccessibilityService {
     static void tableroVisible(){
         for(Redireccion servicio:activas)if(servicio!=null)servicio.filtro.visible();
     }
+    static void salidaConfirmada(){
+        Redireccion inicio=activas[0];
+        if(inicio!=null && activa(inicio,0))inicio.filtro.salida(SystemClock.uptimeMillis());
+    }
     private final FiltroEventos filtro=new FiltroEventos();
     private int indice(){return this instanceof Fuentes?1:0;}
     private static String clave(int n){return n==1?"permisoFuentes":"permisoInicio";}

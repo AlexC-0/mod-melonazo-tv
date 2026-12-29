@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.0-rc.5
+
+- Distinción entre el rol de Inicio concedido y la actividad de HOME resuelta por Android.
+- Retorno permitido tras una salida iniciada desde MOD con foco confirmado, dentro del plazo antirrebote de la redirección.
+- Reutilización de paneles sin cambios y solicitudes de foco únicamente cuando se necesitan.
+- Conservación del foco al regresar de Ajustes, del selector de fuentes y de Downloader mediante recorridos automatizados.
+- Pruebas adicionales del retorno rápido y del bloqueo de eventos repetidos.
+- Actualización firmada con versionCode 18 y recuperación del comportamiento rc.4 preparada con versionCode 19.
+
 ## 2.0.0-rc.4
 
 - Retirada del servicio de filtrado global de INPUT y SET y de sus opciones de activación. Se mantienen los paneles propios y las rutas nativas.

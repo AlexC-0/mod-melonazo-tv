@@ -29,7 +29,7 @@ public final class PanelRapidoActivity extends Activity {
     private boolean input,dibujado;
     private long instanteDibujo=-1;
     private long evento,latencia=-1;
-    private int seleccionado=0;
+    private int seleccionado=0,reusos;
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
@@ -61,9 +61,11 @@ public final class PanelRapidoActivity extends Activity {
         v.setGravity(Gravity.CENTER_VERTICAL);return v;
     }
     private void configurar(Intent i){
+        boolean modo=INPUT.equals(i.getAction());
+        if(!modo&&!SET.equals(i.getAction())){finish();return;}
+        if(contenido!=null&&modo==input){reusos++;return;}
         limpiarObservador();
-        input=INPUT.equals(i.getAction());
-        if(!input&&!SET.equals(i.getAction())){finish();return;}
+        input=modo;
         evento=i.getLongExtra("evento",-1);dibujado=false;instanteDibujo=-1;latencia=-1;seleccionado=0;
         contenido=new LinearLayout(this);
         contenido.setOrientation(LinearLayout.VERTICAL);
@@ -107,7 +109,7 @@ public final class PanelRapidoActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean foco){
         super.onWindowFocusChanged(foco);
-        if(foco&&contenido!=null){completarMedida();contenido.postInvalidate();}
+        if(foco&&contenido!=null){completarMedida();if(!dibujado)contenido.postInvalidate();}
     }
     private void tablero(boolean avanzado){
         Intent i=new Intent(this,InicioActivity.class).setAction(avanzado?AVANZADOS:Intent.ACTION_MAIN)
@@ -128,6 +130,6 @@ public final class PanelRapidoActivity extends Activity {
         finish();
     }
     @Override public void dump(String prefijo,FileDescriptor fd,PrintWriter out,String[] args){
-        out.println(prefijo+"MELONAZO_RAPIDO modo="+(input?"INPUT":"SET")+" foco="+(hasWindowFocus()&&contenido!=null&&contenido.findFocus()!=null?1:0)+" dibujo="+(dibujado?1:0)+" opcion="+seleccionado+" latenciaMs="+latencia);
+        out.println(prefijo+"MELONAZO_RAPIDO modo="+(input?"INPUT":"SET")+" foco="+(hasWindowFocus()&&contenido!=null&&contenido.findFocus()!=null?1:0)+" dibujo="+(dibujado?1:0)+" opcion="+seleccionado+" latenciaMs="+latencia+" reusos="+reusos);
     }
 }

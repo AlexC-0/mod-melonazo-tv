@@ -51,7 +51,9 @@ final class Rutas {
             ActivityInfo info=pm.getActivityInfo(i.getComponent(),0);
             if(!info.exported || !info.enabled || !info.applicationInfo.enabled ||
                (info.permission!=null && host.checkSelfPermission(info.permission)!=PackageManager.PERMISSION_GRANTED)) return false;
+            boolean desdeMod=host.hasWindowFocus();
             host.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            if(desdeMod)Redireccion.salidaConfirmada();
             return true;
         } catch (PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }

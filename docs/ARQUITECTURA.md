@@ -24,7 +24,7 @@ Los paneles ligeros están disponibles en **Ajustes avanzados → Accesos rápid
 
 La redirección de Inicio escucha únicamente la apertura de la actividad principal de Google TV. El servicio independiente de Fuentes se limita al selector nativo. Ambos requieren consentimiento explícito mediante Accesibilidad. Las comprobaciones de reposo, bloqueo y audio activo evitan aperturas involuntarias durante la reproducción.
 
-En el dispositivo de referencia, el selector original de Fuentes ofrece Google TV Home. Al seleccionarlo con OK, la redirección de Inicio permite regresar a MOD - MELONAZO TV. La resolución técnica de HOME permanece a cargo de Google TV. Los servicios mantienen únicamente códigos de decisión y contadores de solicitudes en memoria. Un segundo evento exacto y reciente puede reintentar una apertura pendiente una vez; el foco del tablero cancela el reintento.
+En el dispositivo de referencia, el selector original de Fuentes ofrece Google TV Home. Al seleccionarlo con OK, la redirección de Inicio permite regresar a MOD - MELONAZO TV. La resolución técnica de HOME permanece a cargo de Google TV. Los servicios mantienen únicamente códigos de decisión y contadores de solicitudes en memoria. Un segundo evento exacto y reciente puede reintentar una apertura pendiente una vez. El foco del tablero cancela el reintento. Tras confirmar el foco y solicitar correctamente la apertura de una actividad externa desde MOD, un evento posterior y exacto de Inicio puede aceptar un regreso dentro del plazo antirrebote. La excepción se consume al solicitar el retorno y se cancela al recuperar el foco. La interfaz distingue el rol de Inicio registrado de la actividad HOME que resuelve Android.
 
 El filtrado global de teclas se retiró al comprobar su incompatibilidad con la repetición nativa del volumen en el firmware de referencia. Los paneles propios continúan disponibles mediante la interfaz.
 
@@ -32,7 +32,7 @@ El filtrado global de teclas se retiró al comprobar su incompatibilidad con la 
 
 Un trabajador por actividad carga los iconos y termina su hilo cuando queda inactivo. Los cambios de paquetes invalidan únicamente el recurso afectado, incluso con el tablero oculto. Las tareas obsoletas se cancelan al detener la actividad. La caché conserva un máximo de siete bitmaps de 144 × 144 píxeles. Los fondos sensibles al foco se crean una vez por fila.
 
-Cuando la ventana recupera el primer plano se verifica el foco correspondiente. La fecha respeta los cambios de zona horaria. Las [comprobaciones funcionales y de rendimiento](VALIDACION.md) documentan los resultados y sus límites.
+Cuando la ventana recupera el primer plano se verifica el foco correspondiente. Las solicitudes se omiten cuando la vista de destino ya tiene el foco y las pendientes se cancelan al pausar la actividad. Los paneles conservan sus filas y contenido cuando la información coincide. Las aperturas duplicadas del mismo modo rápido reutilizan la vista existente. La fecha respeta los cambios de zona horaria. Las [comprobaciones funcionales y de rendimiento](VALIDACION.md) documentan los resultados y sus límites.
 
 ## Limpieza selectiva
 

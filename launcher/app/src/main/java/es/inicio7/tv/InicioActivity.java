@@ -46,6 +46,7 @@ public final class InicioActivity extends Activity {
     private SharedPreferences preferencias;
     private int tarjeta, nivel, opcion, ultimaAccion=-1;
     private boolean tiempoRegistrado, paquetesRegistrados;
+    private int focoSolicitudes, focoReintentos;
     private final Runnable focoPendiente=this::foco;
     private final BroadcastReceiver actualizador=new BroadcastReceiver() {
         @Override public void onReceive(Context ctx,Intent i) {
@@ -150,20 +151,25 @@ public final class InicioActivity extends Activity {
         }
     }
     @Override protected void onPause() {
+        tablero.removeCallbacks(focoPendiente);
         if(preferencias.getInt("ultima",-1)!=tarjeta || preferencias.getInt("ultimaAccion",-2)!=ultimaAccion ||
            !preferencias.getBoolean("cuadricula14",false))
             preferencias.edit().putInt("ultima",tarjeta).putInt("ultimaAccion",ultimaAccion).putBoolean("cuadricula14",true).apply();
         super.onPause();
     }
-    private void foco() {
-        if(isDestroyed() || isFinishing()) return;
+    private boolean foco() {
+        if(isDestroyed() || isFinishing()) return false;
         View v=nivel==0 ? tablero.tarjetas[tarjeta] : tablero.panel.filas[opcion];
-        v.requestFocus();
+        if(v.hasFocus())return true;
+        focoSolicitudes++;
+        return v.requestFocus();
     }
     private void solicitarFoco(){
-        foco();
         tablero.removeCallbacks(focoPendiente);
-        tablero.post(focoPendiente);
+        if(!foco() && visible){
+            focoReintentos++;
+            tablero.post(focoPendiente);
+        }
     }
     private void elegir(int id) {
         if(nivel!=0) return;
@@ -198,21 +204,27 @@ public final class InicioActivity extends Activity {
             return r.isRoleHeld(RoleManager.ROLE_HOME)?"propio":"disponible";
         } catch(RuntimeException e) {return "indeterminado";}
     }
-    private boolean titular() {
+    private boolean titular() {return "propio".equals(inicioResuelto());}
+    private String inicioResuelto(){
         try {
-            return disponible() && getSystemService(RoleManager.class).isRoleHeld(RoleManager.ROLE_HOME);
-        } catch(RuntimeException e) { return false; }
+            Intent i=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo r=getPackageManager().resolveActivity(i,PackageManager.MATCH_DEFAULT_ONLY);
+            if(r==null||r.activityInfo==null)return "indeterminado";
+            if(getPackageName().equals(r.activityInfo.packageName)&&InicioActivity.class.getName().equals(r.activityInfo.name))return "propio";
+            if(FiltroEventos.GOOGLE.equals(r.activityInfo.packageName)&&FiltroEventos.PRINCIPAL.equals(r.activityInfo.name))return "google";
+            return "indeterminado";
+        } catch(RuntimeException e){return "indeterminado";}
     }
     private void panel(int pantalla,int indice) {
         nivel=pantalla; opcion=indice;
         // La tarjeta que abrió el panel conserva el foco.
-        if(nivel==0) {
+        if(nivel==0 && tablero.panel.getVisibility()!=View.GONE) {
             // Entregar el foco a la tarjeta de origen antes de retirar la vista que lo conserva.
             tablero.tarjetas[tarjeta].setFocusable(true);
-            tablero.tarjetas[tarjeta].requestFocus();
+            foco();
             tablero.panel.setVisibility(View.GONE);
         }
-        for(View t:tablero.tarjetas) t.setFocusable(nivel==0);
+        for(View t:tablero.tarjetas)if(t.isFocusable()!=(nivel==0))t.setFocusable(nivel==0);
         if(nivel==3) tablero.panel.mostrar("Fuentes","Inicio, televisión y entradas",FUENTES);
         if(nivel==4) tablero.panel.mostrar("Ajustes avanzados","Control del mando y recuperación",new String[]{
             "Pausar redirecciones",estadoServicio(0),estadoServicio(1),
@@ -222,12 +234,19 @@ public final class InicioActivity extends Activity {
         if(nivel==5) mostrarOrden();
         if(nivel==6) tablero.panel.mostrar("HDMI de Consola","OK asigna el puerto sin cambiar la señal",HDMI);
         if(nivel==7) tablero.panel.mostrar("Más ajustes","Funciones y recuperación",SISTEMA);
-        if(nivel==2) tablero.panel.mostrar("MOD - MELONAZO TV",titular()?"Inicio actual según Android: MOD - MELONAZO TV":
-            "El sistema gestiona el botón Inicio",new String[]{
-                titular()?"Revisar el Inicio actual":"Elegir MOD - MELONAZO TV como Inicio",
+        if(nivel==2){
+            String inicio=inicioResuelto();
+            boolean propio="propio".equals(inicio);
+            boolean elegido="propio".equals(estadoRol());
+            String detalle=propio?"Inicio resuelto por Android: MOD":
+                "google".equals(inicio)?(elegido?"Google TV sigue siendo el Inicio efectivo":"Inicio resuelto por Android: Google TV"):
+                "Inicio de Android sin confirmar";
+            tablero.panel.mostrar("MOD - MELONAZO TV",detalle,new String[]{
+                propio||elegido?"Revisar el Inicio actual":"Elegir MOD - MELONAZO TV como Inicio",
                 "Selector de Inicio del sistema",
                 tablero.pistas?"Ocultar ayudas del mando":"Mostrar ayudas del mando",
                 "Ajustes avanzados"});
+        }
         solicitarFoco();
     }
     private void actualizarTarjetas() {
@@ -330,7 +349,7 @@ public final class InicioActivity extends Activity {
         rutas.ajustes(0);
     }
     private void pedirInicio() {
-        if(disponible() && !titular()) {
+        if(disponible() && !"propio".equals(estadoRol())) {
             try {
                 startActivityForResult(getSystemService(RoleManager.class)
                     .createRequestRoleIntent(RoleManager.ROLE_HOME),71);
@@ -343,15 +362,15 @@ public final class InicioActivity extends Activity {
         super.onActivityResult(solicitud,resultado,datos);
         if(solicitud==71) {
             if(titular()) panel(0,0);
-            else aviso("Sin cambio de Inicio confirmado. Puedes revisar el selector del sistema.");
+            else {panel(2,0);aviso("Android no ha confirmado MOD como Inicio efectivo.");}
         }
     }
     private void menu(int i) {
         opcion=i;
         if(nivel==3) {
+            if(i==0)tarjeta=0;
             panel(0,0);
-            if(i==0) { tarjeta=0; foco(); }
-            else rutas.acceso(i==1?7:i+8);
+            if(i!=0)rutas.acceso(i==1?7:i+8);
         } else if(nivel==1) {
             if(i==0){borrador=orden.clone();moviendo=false;panel(5,0);}
             else if(i==1){asignarDesdeConsola=false;panel(6,Math.max(0,Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)));}
@@ -483,6 +502,8 @@ public final class InicioActivity extends Activity {
             " rol="+estadoRol()+
             " orden="+Preferencias.guardar(orden)+" hdmi="+Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)+" desvioInicio="+(Redireccion.activa(this,0)?1:0)+" desvioFuentes="+(Redireccion.activa(this,1)?1:0)+
             " ultimoInicio="+Redireccion.resultado(0)+" aperturasInicio="+Redireccion.confirmados(0)+
-            " rapidoInput=0 rapidoSet=0 rapidoVinculado=0 cargasIconos="+cargasIconos+" bytesIconos="+bytes);
+            " rapidoInput=0 rapidoSet=0 rapidoVinculado=0 cargasIconos="+cargasIconos+" bytesIconos="+bytes+
+            " homeResuelto="+inicioResuelto()+" panelActualizaciones="+tablero.panel.actualizaciones+" panelReusos="+tablero.panel.reusos+
+            " focoSolicitudes="+focoSolicitudes+" focoReintentos="+focoReintentos);
     }
 }

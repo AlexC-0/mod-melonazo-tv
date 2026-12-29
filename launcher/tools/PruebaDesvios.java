@@ -38,6 +38,23 @@ public class PruebaDesvios {
         comprobar("REPETIDO".equals(pendiente.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5500,5600,true,false)));
         pendiente.solicitado(9000,8950,false);pendiente.visible();
         comprobar("REPETIDO".equals(pendiente.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,9200,9300,true,false)));
+        FiltroEventos regreso=new FiltroEventos();
+        regreso.confirmado(5100);
+        regreso.salida(5400);
+        comprobar("REPETIDO".equals(regreso.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5300,5500,true,false)));
+        comprobar("ACEPTADO".equals(regreso.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5500,5600,true,false)));
+        regreso.solicitado(5600,5500,false);
+        comprobar("REPETIDO".equals(regreso.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5570,5650,true,false)));
+        regreso.visible();
+        comprobar("REPETIDO".equals(regreso.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5700,5800,true,false)));
+        regreso.salida(5900);regreso.visible();
+        comprobar("REPETIDO".equals(regreso.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,6000,6100,true,false)));
+        FiltroEventos fuentes=new FiltroEventos();
+        fuentes.confirmado(5100);fuentes.salida(5400);
+        comprobar("REPETIDO".equals(fuentes.decidir(true,FiltroEventos.TV,FiltroEventos.SELECTOR,0,5500,5600,true,false)));
+        FiltroEventos sinFoco=new FiltroEventos();
+        sinFoco.solicitado(5100,5000,false);sinFoco.salida(5150);
+        comprobar("REPETIDO".equals(sinFoco.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5160,5190,true,false)));
         System.out.println("Filtro de eventos y bloqueo de bucles: "+pruebas+" casos superados.");
     }
 }

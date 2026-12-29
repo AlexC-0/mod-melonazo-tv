@@ -1,8 +1,26 @@
 # Compatibilidad y validación
 
-Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Versión comprobada 2.0.0-rc.4, versionCode 16.
+Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.5, versionCode 18.
 
-## Comprobaciones funcionales
+## Validación de rc.5
+
+Antes y después de la actualización se realizaron dos recorridos equivalentes mediante navegación inyectada. Se mantuvieron las preferencias, las siete aplicaciones, las 20 protecciones, las 27 exclusiones y las escalas de animación de 0,5x. El rol de Inicio de MOD se mantuvo concedido, pero Android siguió resolviendo HOME a Google TV. La actividad propia identificó esa resolución efectiva.
+
+| Recorrido o indicador (ms) | RC.4, muestras | RC.5, muestras | Media RC.4 | Media RC.5 |
+|---|---:|---:|---:|---:|
+| Atrás desde Ajustes | 2808, 2657 | 2420, 2287 | 2732,5 | 2353,5 |
+| Atrás desde el selector nativo de fuentes | 1744, 1645 | 1769, 1704 | 1694,5 | 1736,5 |
+| HOME lógico desde Downloader | 6158, 3151 | 3452, 3549 | 4654,5 | 3500,5 |
+| Panel propio de Fuentes | 168, 118 | 244, 118 | 143 | 181 |
+| Panel propio de Ajustes | 102, 102 | 120, 109 | 102 | 114,5 |
+
+Los tres retornos se completaron con el foco previsto en las dos vueltas. Los paneles propios mostraron su primer dibujo, recibieron foco, respondieron a la cruceta y devolvieron el foco a su opción de origen. Se observaron cuatro reutilizaciones del contenido del panel, cinco actualizaciones y ningún reintento diferido de foco. La caché mantuvo siete cargas y 580 608 bytes de bitmaps en el recorrido.
+
+Los tiempos de retorno incluyen la comunicación ADB y la comprobación del foco. Los tiempos de los paneles propios corresponden al intervalo entre la solicitud de apertura, el primer dibujo y la confirmación de foco, medido dentro de la aplicación. La media observada del retorno desde Ajustes disminuyó un 13,87 % y la de Downloader un 24,79 %. Las otras tres medias aumentaron. Dos muestras por condición y la variabilidad observada impiden acreditar una mejora sostenida de latencia física. No se midió memoria global ni se repitieron pruebas físicas del mando, señal HDMI o reinicio completo.
+
+Se verificaron los APK firmados de actualización (18) y recuperación (19), sin aplicar esta última. Dos compilaciones offline independientes de rc.5 produjeron APK sin firmar idénticas byte a byte; las ocho entradas coincidieron con la APK firmada instalada, excluidas las tres entradas de firma. El capturador promocional sigue disponible; al terminar se registraron dos notificaciones técnicas sin una ventana promocional atribuible. La procedencia de los avisos continúa indeterminada.
+
+## Comprobaciones funcionales previas (rc.4 y versiones anteriores)
 
 | Función | Resultado |
 |---|---|
