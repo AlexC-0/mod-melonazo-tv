@@ -23,6 +23,10 @@ public abstract class Redireccion extends AccessibilityService {
     static void tableroVisible(){
         for(Redireccion servicio:activas)if(servicio!=null)servicio.filtro.visible();
     }
+    static void tableroSinFoco(){
+        Redireccion inicio=activas[0];
+        if(inicio!=null&&activa(inicio,0))inicio.filtro.perdido(SystemClock.uptimeMillis());
+    }
     static void salidaConfirmada(){
         Redireccion inicio=activas[0];
         if(inicio!=null && activa(inicio,0))inicio.filtro.salida(SystemClock.uptimeMillis());

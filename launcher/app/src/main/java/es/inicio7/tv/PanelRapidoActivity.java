@@ -2,6 +2,7 @@ package es.inicio7.tv;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -30,6 +31,7 @@ public final class PanelRapidoActivity extends Activity {
     private long instanteDibujo=-1;
     private long evento,latencia=-1;
     private int seleccionado=0,reusos;
+    private float densidad;
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
@@ -47,7 +49,7 @@ public final class PanelRapidoActivity extends Activity {
         }
         observador=null;
     }
-    private int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    private int dp(float v){return Math.round(v*densidad);}
     private GradientDrawable fondo(int color){
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(10));return d;
     }
@@ -66,6 +68,8 @@ public final class PanelRapidoActivity extends Activity {
         if(contenido!=null&&modo==input){reusos++;return;}
         limpiarObservador();
         input=modo;
+        android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
+        densidad=metrics.density;
         evento=i.getLongExtra("evento",-1);dibujado=false;instanteDibujo=-1;latencia=-1;seleccionado=0;
         contenido=new LinearLayout(this);
         contenido.setOrientation(LinearLayout.VERTICAL);
@@ -73,13 +77,15 @@ public final class PanelRapidoActivity extends Activity {
         TextView titulo=label(input?"Fuentes":"Ajustes rápidos",22,Color.WHITE);
         contenido.addView(titulo,new LinearLayout.LayoutParams(-1,dp(36)));
         String[] opciones=input?FUENTES:AJUSTES;
+        ColorStateList textoOpcion=new ColorStateList(new int[][]{{android.R.attr.state_focused},{}},new int[]{0xff0b0c0b,Color.WHITE});
         View primera=null;
         for(int p=0;p<opciones.length;p++){
             final int n=p;
             TextView item=label(opciones[p],17,Color.WHITE);
             item.setPadding(dp(16),0,dp(16),0);item.setFocusable(true);item.setFocusableInTouchMode(true);item.setClickable(true);
             item.setBackground(estado());item.setDefaultFocusHighlightEnabled(false);
-            item.setOnFocusChangeListener((view,foco)->{item.setTextColor(foco?0xff0b0c0b:Color.WHITE);if(foco)seleccionado=n;});
+            item.setTextColor(textoOpcion);
+            item.setOnFocusChangeListener((view,foco)->{if(foco)seleccionado=n;});
             item.setOnClickListener(v->elegir(n));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(43));lp.topMargin=dp(4);
             contenido.addView(item,lp);
@@ -87,7 +93,7 @@ public final class PanelRapidoActivity extends Activity {
         }
         contenido.addView(label("Atrás para volver",13,Tablero.SUAVE),new LinearLayout.LayoutParams(-1,dp(30)));
         setContentView(contenido);
-        getWindow().setLayout(Math.min(dp(370),getResources().getDisplayMetrics().widthPixels-dp(40)),WindowManager.LayoutParams.WRAP_CONTENT);
+        getWindow().setLayout(Math.min(dp(370),metrics.widthPixels-dp(40)),WindowManager.LayoutParams.WRAP_CONTENT);
         if(primera!=null)primera.requestFocus();
         final View raiz=contenido;
         observador=new android.view.ViewTreeObserver.OnDrawListener(){

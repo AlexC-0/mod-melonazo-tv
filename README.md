@@ -8,7 +8,7 @@ Aplicación nativa para Android TV, desarrollada como interfaz alternativa para 
 
 ## Estado del proyecto
 
-**2.0.0-rc.5 · versionCode 18**. Esta candidata conserva la identidad, firma y preferencias de la instalación existente. Ajusta la redirección tras una salida desde MOD, reutiliza paneles y evita solicitudes redundantes de foco. Google TV sigue siendo el Inicio efectivo del firmware de referencia, aunque Android reconoce el rol de Inicio de MOD.
+**2.0.0-rc.6 · versionCode 20**. Esta candidata conserva la identidad, firma y preferencias de la instalación existente. Integra los Ajustes compatibles en la tarea de MOD, permite un reintento acotado de Inicio cuando se pierde el foco y reduce trabajo redundante en los paneles. Google TV sigue siendo el Inicio efectivo del firmware de referencia, aunque Android reconoce el rol de Inicio de MOD.
 
 La versión es una candidata disponible para evaluación. La navegación ha superado las comprobaciones funcionales del dispositivo de referencia. Los avisos promocionales del firmware pueden reaparecer y su origen exacto permanece indeterminado. Tampoco se ha demostrado una reducción sostenida del consumo global de memoria.
 

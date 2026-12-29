@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.0-rc.6
+
+- Apertura de las actividades compatibles de Ajustes en la tarea de MOD, con restauración del foco mediante Atrás.
+- Reintento único ante una nueva aparición exacta de Google TV tras perder el foco durante el retorno de Inicio.
+- Reutilización del estado de color de las filas y consulta de métricas de pantalla una vez por configuración de panel rápido.
+- Actualización de la fecha en los eventos pertinentes, manteniendo el reloj independiente.
+- Validación de tareas compartidas, retornos consecutivos, selección de fuentes y paneles propios.
+- Actualización firmada con versionCode 20 y recuperación del comportamiento rc.5 preparada con versionCode 21.
+
 ## 2.0.0-rc.5
 
 - Distinción entre el rol de Inicio concedido y la actividad de HOME resuelta por Android.

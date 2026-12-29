@@ -98,8 +98,8 @@ public final class InicioActivity extends Activity {
         super.onStart();
         visible=true;
         tablero.fecha();
+        // TextClock gestiona el avance de los minutos; la fecha solo cambia con estos eventos.
         IntentFilter tiempo=new IntentFilter(Intent.ACTION_DATE_CHANGED);
-        tiempo.addAction(Intent.ACTION_TIME_TICK);
         tiempo.addAction(Intent.ACTION_TIMEZONE_CHANGED); tiempo.addAction(Intent.ACTION_TIME_CHANGED);
         registerReceiver(reloj,tiempo); tiempoRegistrado=true;
         for(int i=0;i<7;i++) solicitarIcono(i);
@@ -148,7 +148,7 @@ public final class InicioActivity extends Activity {
                 View destino=nivel==0?tablero.tarjetas[tarjeta]:tablero.panel.filas[opcion];
                 if(!destino.hasFocus())solicitarFoco();
             }
-        }
+        }else Redireccion.tableroSinFoco();
     }
     @Override protected void onPause() {
         tablero.removeCallbacks(focoPendiente);

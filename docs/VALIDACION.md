@@ -1,6 +1,25 @@
 # Compatibilidad y validación
 
-Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.5, versionCode 18.
+Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.6, versionCode 20.
+
+## Validación de rc.6
+
+Android reconoce los Ajustes generales como actividad exportada de modo de lanzamiento estándar. En rc.5 se observó su apertura en una tarea distinta de MOD y un retorno que quedó interrumpido durante la observación. En rc.6 se verificaron dos aperturas con la actividad de Ajustes reanudada en la misma tarea de MOD y dos retornos con el foco conservado. La opción de SET original del panel propio abrió su alternativa de Ajustes generales, también dentro de la tarea de MOD. Su ruta explícita mediante ADB no había quedado acreditada en rc.5.
+
+Durante rc.5 se registró una reaparición de Google TV aproximadamente 500 ms después de una solicitud de regreso a MOD. El filtro rechazó el siguiente evento. La candidata amplía el reintento único ante la pérdida de foco dentro del plazo acotado de Inicio. Se comprobaron dos retornos consecutivos desde Downloader en 3595 y 2221 ms y el retorno del selector de fuentes en 1600 ms. Los casos de rápido retorno y bloqueo de bucles se verificaron por simulación.
+
+| Panel propio (ms) | RC.5, muestras | RC.6, muestras | Mediana RC.5 | Mediana RC.6 |
+|---|---:|---:|---:|---:|
+| Fuentes | 93, 105, 97, 95 | 336, 103, 97, 91 | 96 | 100 |
+| Ajustes | 96, 99, 108, 91 | 104, 108, 89, 88 | 97,5 | 96,5 |
+
+La diferencia observada en la comparación anterior de rc.5 no se reprodujo en las cuatro muestras nuevas frente a los valores históricos de rc.4. La primera apertura de Fuentes de rc.6 registró un valor aislado de 336 ms. Las tres restantes se situaron entre 91 y 103 ms. Las mediciones corresponden al primer dibujo y al foco de los paneles propios, mediante navegación inyectada. No acreditan una mejora sostenida de la latencia física ni del consumo global de memoria.
+
+Se conservan las siete aplicaciones, las 20 protecciones, las 27 exclusiones, los ajustes de animación y las preferencias. El HOME efectivo sigue resolviéndose a Google TV. Las rutas de TDT, INPUT y SET se reconocen; no se reprodujeron señales físicas de entrada ni se repitió un reinicio de la televisión. No se habilitó el filtrado global del mando.
+
+Los recorridos y capturas acotadas sumaron 14 muestras técnicas entre rc.5 y rc.6. Se observaron despachos de la acción `com.mitv.tvhome.action.TRIGGER_PUSH`, incluido uno durante un recorrido. El receptor efectivo y la relación con los avisos promocionales no quedaron acreditados. No se identificaron superposiciones promocionales ni nuevos eventos de notificación atribuibles a los carteles. WebContent y YouTube Music conservan su desactivación reversible. La identificación del origen sigue pendiente.
+
+Se verificaron los APK firmados de actualización (20) y recuperación (21). La recuperación no fue necesaria. Dos compilaciones independientes produjeron APK sin firmar idénticas byte a byte; sus ocho entradas coincidieron con las de la APK instalada, excluidas las tres entradas de firma.
 
 ## Validación de rc.5
 

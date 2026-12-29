@@ -8,7 +8,7 @@ final class FiltroEventos {
     private boolean pendiente=false, reintento=false;
     private long evento=-1;
     private long salida=-1;
-    private boolean focoConfirmado=false;
+    private boolean focoConfirmado=false, focoPerdido=false;
     boolean exacto(boolean fuentes,String pkg,String clase){
         return (fuentes?TV:GOOGLE).equals(pkg) && (fuentes?SELECTOR:PRINCIPAL).equals(clase);
     }
@@ -22,20 +22,26 @@ final class FiltroEventos {
         if(ahora-ultimo<3000) {
             // Una salida iniciada desde MOD permite un regreso nuevo, incluso durante el plazo antirrebote.
             if(!fuentes && !pendiente && salida>ultimo && instante>=salida)return "ACEPTADO";
-            // Un evento nuevo y exacto puede reintentar una apertura aún sin foco, una sola vez.
-            if(pendiente && !reintento && instante>evento && ahora-ultimo>=120 && ahora-ultimo<=1200)
+            // Inicio puede reintentar una sola vez si Google reaparece antes de estabilizarse el foco.
+            boolean esperaFoco=pendiente||(!fuentes&&focoPerdido);
+            long plazoReintento=fuentes?1200:2000;
+            if(esperaFoco && !reintento && instante>evento && ahora-ultimo>=120 && ahora-ultimo<=plazoReintento)
                 return "REINTENTO";
             return "REPETIDO";
         }
         return "ACEPTADO";
     }
     void solicitado(long ahora,long instante,boolean repetir){
-        if(repetir)reintento=true;
-        else {ultimo=ahora;reintento=false;pendiente=true;evento=instante;salida=-1;focoConfirmado=false;}
+        if(repetir){reintento=true;pendiente=true;focoConfirmado=false;focoPerdido=false;}
+        else {ultimo=ahora;reintento=false;pendiente=true;evento=instante;salida=-1;focoConfirmado=false;focoPerdido=false;}
     }
-    void visible(){pendiente=false;salida=-1;focoConfirmado=true;}
+    void visible(){pendiente=false;salida=-1;focoConfirmado=true;focoPerdido=false;}
+    void perdido(long ahora){
+        if(focoConfirmado&&!pendiente&&!reintento&&ahora>=ultimo&&ahora-ultimo<=2000)focoPerdido=true;
+        focoConfirmado=false;
+    }
     void salida(long ahora){
-        if(!pendiente && focoConfirmado && ahora>ultimo){salida=ahora;focoConfirmado=false;}
+        if(!pendiente && focoConfirmado && ahora>ultimo){salida=ahora;focoConfirmado=false;focoPerdido=false;}
     }
     void confirmado(long ahora){solicitado(ahora,ahora,false);visible();}
     boolean acepta(boolean fuentes,String pkg,String clase,int cambios,long instante,long ahora,

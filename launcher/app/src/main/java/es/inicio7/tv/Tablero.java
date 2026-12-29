@@ -194,6 +194,7 @@ final class Tablero extends FrameLayout {
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         Panel(Context ctx) {
             super(ctx); setBackgroundColor(0xc00b0c0b); setWillNotDraw(false);
+            ColorStateList textoOpcion=new ColorStateList(new int[][]{{android.R.attr.state_focused},{}},new int[]{FONDO,TINTA});
             for(int i=0;i<filas.length;i++) {
                 android.widget.TextView t=new android.widget.TextView(ctx);
                 t.setGravity(Gravity.CENTER_VERTICAL); t.setTypeface(MEDIUM);
@@ -203,7 +204,7 @@ final class Tablero extends FrameLayout {
                 estado.addState(new int[]{android.R.attr.state_focused},fondo(ACENTO));
                 estado.addState(new int[]{},fondo(0xff232621));
                 t.setBackground(estado);
-                t.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused},{}},new int[]{FONDO,TINTA}));
+                t.setTextColor(textoOpcion);
                 filas[i]=t; addView(t);
             }
         }
