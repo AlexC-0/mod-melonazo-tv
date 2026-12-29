@@ -11,7 +11,7 @@ import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.widget.Toast;
 
-/** Solo destinos de la configuración local de la fase 13. Sin acceso a archivos ni canales. */
+/** Resuelve destinos mediante Android TV, sin consultar archivos ni contenido de canales. */
 final class Rutas {
     static final String[] NOMBRES = {"SmartTube","Stremio","YouTube","Prime Video","HBO Max","Spotify","Downloader",
         "TV en directo","Canales","Guía","Consola","Fuentes","Multimedia","Ajustes"};

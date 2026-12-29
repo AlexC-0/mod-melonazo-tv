@@ -34,7 +34,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- Android vincula cada servicio solo tras la elección del propietario en Accesibilidad. -->
+        <!-- Los servicios se vinculan tras obtener el consentimiento en Accesibilidad. -->
         <service android:name=".Redireccion$Inicio" android:label="@string/inicio_servicio"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>

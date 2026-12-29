@@ -4,13 +4,13 @@ Aplicación nativa para Android TV, desarrollada como interfaz alternativa para 
 
 ![Marca de MOD - MELONAZO TV](docs/recursos/melonazo.svg)
 
-![Captura real del tablero de MOD - MELONAZO TV rc.4 en la televisión de referencia](docs/recursos/tablero-rc4.png)
+![Interfaz de MOD - MELONAZO TV 2.0.0-rc.4](docs/recursos/tablero-rc4.png)
 
 ## Estado del proyecto
 
 **2.0.0-rc.4 · versionCode 16**. Esta versión conserva la identidad, firma y preferencias de la instalación existente. El firmware y el Inicio técnico de Google TV permanecen disponibles. El retorno a MOD utiliza las rutas del sistema y la redirección opcional consentida en Accesibilidad.
 
-La versión es una candidata de entrega local. Los avisos promocionales del firmware pueden reaparecer y su origen exacto sigue sin atribuirse. La estabilidad de la navegación está comprobada, y el ahorro global de memoria permanece sin demostrar.
+La versión es una candidata disponible para evaluación. La navegación ha superado las comprobaciones funcionales del dispositivo de referencia. Los avisos promocionales del firmware pueden reaparecer y su origen exacto permanece indeterminado. Tampoco se ha demostrado una reducción sostenida del consumo global de memoria.
 
 ## Funciones
 
@@ -32,7 +32,6 @@ El mando de referencia vuelve al tablero mediante INPUT → Google TV Home cuand
 - [Compilación, firma e instalación](docs/COMPILACION.md)
 - [Arquitectura, diseño, navegación y recuperación](docs/ARQUITECTURA.md)
 - [Validación, tiempos, memoria y límites](docs/VALIDACION.md)
-- [Preparación del repositorio para portfolio](docs/PUBLICACION.md)
 - [Registro de cambios](CHANGELOG.md)
 
 ## Recursos y licencias

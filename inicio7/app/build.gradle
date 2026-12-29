@@ -36,7 +36,7 @@ def salida = tasks.register('assembleRelease') {
             file('src/main/AndroidManifest.xml'),'styles.zip','marca.zip')
         def fuentes = fileTree('src/main/java').matching { include '**/*.java' }.files +
                 fileTree(new File(dir,'gen')).matching { include '**/*.java' }.files
-        if (!fuentes.any { it.name == 'InicioActivity.java' }) throw new GradleException('Falta la actividad de Inicio7')
+        if (!fuentes.any { it.name == 'InicioActivity.java' }) throw new GradleException('Falta la actividad principal de MOD - MELONAZO TV')
         run(new File(jdk,'javac.exe'),'-encoding','UTF-8','-source','8','-target','8',
             '-Xlint:-options','-bootclasspath',android.toString()+File.pathSeparator+new File(bt,'core-lambda-stubs.jar'),
             '-d','classes',*fuentes.toList())

@@ -23,7 +23,7 @@ El comando solicita la contraseña. Mantén las claves fuera del repositorio. An
 
 ## Instalación en la televisión propia
 
-Con la depuración habilitada por el propietario, conecta ADB únicamente al destino autorizado. Sustituye el marcador por la dirección y el puerto reales de ese dispositivo.
+Con la depuración habilitada, conecta ADB únicamente al dispositivo autorizado. Sustituye el marcador por su dirección y puerto de conexión.
 
 ```powershell
 adb connect DESTINO_AUTORIZADO
@@ -42,4 +42,4 @@ Las pruebas Java de foco, preferencias, redirección y caché se encuentran en `
 
 El diseño del tablero, sus pictogramas, la marca vectorial y el generador del icono y banner son recursos propios del proyecto. El generador utiliza la fuente disponible en Windows al rasterizar el texto y no incorpora archivos de fuentes. Los iconos de aplicaciones de terceros se obtienen mediante PackageManager en tiempo de ejecución. Los componentes OEM se abren mediante intents; sus APK no se distribuyen.
 
-La licencia del código propio queda pendiente de elección por el titular. Las herramientas de compilación se obtienen y utilizan conforme a sus licencias respectivas.
+El proyecto carece actualmente de una licencia de redistribución declarada. Las herramientas de compilación se obtienen y utilizan conforme a sus licencias respectivas.
