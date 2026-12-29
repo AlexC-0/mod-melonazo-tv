@@ -36,7 +36,7 @@ ADB debe confirmar el transporte y la instalación. Abre MOD en la lista de apli
 
 En una actualización, conserva la firma anterior y emplea un versionCode superior al instalado. Para recuperar un comportamiento anterior, firma su código con un versionCode todavía superior. Así se mantienen el paquete y sus preferencias. Los respaldos y restauradores específicos de una instalación se guardan en privado.
 
-Las pruebas Java de foco, preferencias, redirección y caché se encuentran en `inicio7/tools`. Compila `PruebaFoco`, `PruebaPreferencias`, `PruebaDesvios` y `PruebaIconos` con las clases `Navegacion`, `Preferencias`, `FiltroEventos` y `EstadoIcono` y ejecútalos con el JDK. No requieren una televisión.
+Las pruebas Java de foco, preferencias, redirección y caché se encuentran en `launcher/tools`. Compila `PruebaFoco`, `PruebaPreferencias`, `PruebaDesvios` y `PruebaIconos` con las clases `Navegacion`, `Preferencias`, `FiltroEventos` y `EstadoIcono` y ejecútalos con el JDK. No requieren una televisión.
 
 ## Recursos y dependencias
 
