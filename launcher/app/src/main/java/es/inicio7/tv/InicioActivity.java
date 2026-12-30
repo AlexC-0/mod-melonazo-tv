@@ -97,6 +97,7 @@ public final class InicioActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         visible=true;
+        DiagnosticoAvisos.vista(false,true);
         tablero.fecha();
         // TextClock gestiona el avance de los minutos; la fecha solo cambia con estos eventos.
         IntentFilter tiempo=new IntentFilter(Intent.ACTION_DATE_CHANGED);
@@ -106,6 +107,7 @@ public final class InicioActivity extends Activity {
     }
     @Override protected void onStop() {
         visible=false;
+        DiagnosticoAvisos.vista(false,false);
         cancelarIconos();
         tablero.removeCallbacks(focoPendiente);
         if(tiempoRegistrado) { unregisterReceiver(reloj); tiempoRegistrado=false; }
@@ -113,6 +115,7 @@ public final class InicioActivity extends Activity {
     }
     @Override protected void onDestroy() {
         visible=false;
+        DiagnosticoAvisos.vista(false,false);
         cancelarIconos();
         if(iconos!=null){iconos.shutdownNow();iconos=null;}
         if(paquetesRegistrados){unregisterReceiver(actualizador);paquetesRegistrados=false;}
@@ -142,6 +145,7 @@ public final class InicioActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean tieneFoco) {
         super.onWindowFocusChanged(tieneFoco);
+        DiagnosticoAvisos.foco(false,tieneFoco);
         if(tieneFoco){
             Redireccion.tableroVisible();
             if(tablero!=null){
@@ -228,7 +232,8 @@ public final class InicioActivity extends Activity {
         if(nivel==3) tablero.panel.mostrar("Fuentes","Inicio, televisión y entradas",FUENTES);
         if(nivel==4) tablero.panel.mostrar("Ajustes avanzados","Control del mando y recuperación",new String[]{
             "Pausar redirecciones",estadoServicio(0),estadoServicio(1),
-            "Selector de fuentes de Xiaomi","Accesibilidad del televisor","Recuperar Google TV…","Más ajustes del sistema","Accesos rápidos del mando"});
+            "Selector de fuentes de Xiaomi","Accesibilidad del televisor","Recuperar Google TV…","Más ajustes del sistema","Accesos rápidos del mando",
+            "Diagnóstico de avisos · "+(DiagnosticoAvisos.activa(this)?"Activo":"Apagado")});
         if(nivel==8) tablero.panel.mostrar("Accesos rápidos","El mando conserva sus teclas originales",new String[]{"INPUT original","SET original","Vista rápida de Fuentes","Vista rápida de Ajustes","Volver a Ajustes avanzados","Accesibilidad del televisor"});
         if(nivel==1) tablero.panel.mostrar("Ajustes","Televisor y preferencias",AJUSTES);
         if(nivel==5) mostrarOrden();
@@ -291,7 +296,7 @@ public final class InicioActivity extends Activity {
             if(r!=null && r.activityInfo!=null && r.activityInfo.exported &&
                 "com.android.tv.settings".equals(r.activityInfo.packageName)) {
                 startActivity(i.setClassName(r.activityInfo.packageName,r.activityInfo.name));
-                return;
+                DiagnosticoAvisos.salida();return;
             }
         } catch(RuntimeException ignored) {}
         aviso("Busca Accesibilidad en los ajustes del televisor.");
@@ -325,6 +330,17 @@ public final class InicioActivity extends Activity {
         } else if(n==4) accesibilidad();
         else if(n==6) panel(7,0);
         else if(n==7)panel(8,0);
+        else if(n==8){
+            if(DiagnosticoAvisos.activa(this)){
+                DiagnosticoAvisos.detener(this,"manual");panel(4,8);
+            }else confirmar("Diagnóstico temporal de avisos",
+                "Durante un máximo de 24 horas o 64 eventos se guardarán localmente solo los metadatos de ventanas y notificaciones de un conjunto limitado de paquetes mientras MOD esté visible. No se lee contenido. Puedes detenerlo aquí.",
+                "Activar",()->{
+                    if(!DiagnosticoAvisos.activar(this,RegistroAvisos.MAX_MINUTOS,-1,-1))
+                        aviso("Servicio no disponible o registro anterior pendiente de consulta.");
+                    panel(4,8);
+                });
+        }
         else if(n==5) {
             confirmar("Recuperar Google TV","Se pausarán las redirecciones y se abrirá Google TV. "+
                 "Para volver a usarlo siempre, elige Google TV en el selector de Inicio del sistema.",
@@ -342,7 +358,7 @@ public final class InicioActivity extends Activity {
                 ("com.google.android.permissioncontroller".equals(r.activityInfo.packageName) ||
                  "com.android.tv.settings".equals(r.activityInfo.packageName)) &&
                 !r.activityInfo.name.endsWith("EmptyStubActivity")) {
-                startActivity(i.setClassName(r.activityInfo.packageName,r.activityInfo.name)); return;
+                startActivity(i.setClassName(r.activityInfo.packageName,r.activityInfo.name));DiagnosticoAvisos.salida();return;
             }
         } catch(RuntimeException ignored) {}
         aviso("Busca Aplicaciones predeterminadas en Ajustes.");
@@ -353,7 +369,7 @@ public final class InicioActivity extends Activity {
             try {
                 startActivityForResult(getSystemService(RoleManager.class)
                     .createRequestRoleIntent(RoleManager.ROLE_HOME),71);
-                return;
+                DiagnosticoAvisos.salida();return;
             } catch(RuntimeException ignored) {}
         }
         selector();

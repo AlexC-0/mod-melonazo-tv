@@ -28,6 +28,14 @@ En el dispositivo de referencia, el selector original de Fuentes ofrece Google T
 
 El filtrado global de teclas se retiró al comprobar su incompatibilidad con la repetición nativa del volumen en el firmware de referencia. Los paneles propios continúan disponibles mediante la interfaz.
 
+## Diagnóstico temporal de avisos
+
+El diagnóstico de avisos puede activarse y detenerse en Ajustes avanzados. La observación utiliza el servicio de Inicio existente, con los campos dinámicos de configuración de [AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#setServiceInfo(android.accessibilityservice.AccessibilityServiceInfo)). Durante un periodo activo y mientras MOD está visible, el filtro se amplía a una lista cerrada de diez paquetes pertinentes y a eventos de cambio de ventana y notificación. Al ocultarse MOD o iniciar voluntariamente una actividad externa se recupera el filtro habitual. El servicio de Fuentes conserva su configuración.
+
+Cada registro contiene instante, tipo, paquete, clase técnica admitida y estado de visibilidad de MOD. Los retornos normales de Google TV y los eventos repetidos se filtran. La capacidad está limitada a 64 eventos y 32 KiB por periodo, con una duración máxima de 24 horas. La caducidad se comprueba por reloj, tiempo transcurrido y arranque, y la desactivación del servicio detiene el diagnóstico. Un único aviso temporizado restaura el filtro sin sondeos.
+
+El registro se conserva en las preferencias privadas de la aplicación. La consulta y el control local utilizan un receptor explícito protegido por el permiso de sistema DUMP. El registro anterior permanece hasta que se acredite su archivo antes de comenzar otro periodo. La aplicación conserva sus capacidades de accesibilidad originales y carece de acceso al contenido de ventanas, filtrado de teclas, capturas de pantalla y permisos de red.
+
 ## Gestión de recursos
 
 Un trabajador por actividad carga los iconos y termina su hilo cuando queda inactivo. Los cambios de paquetes invalidan únicamente el recurso afectado, incluso con el tablero oculto. Las tareas obsoletas se cancelan al detener la actividad. La caché conserva un máximo de siete bitmaps de 144 × 144 píxeles. Los fondos sensibles al foco se crean una vez por fila.

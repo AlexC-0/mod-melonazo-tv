@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.0-rc.7
+
+- Registro diagnóstico opcional de ventanas y notificaciones durante el uso de MOD, mediante el servicio de Inicio existente y una lista cerrada de paquetes.
+- Caducidad automática por tiempo, capacidad y cambios de arranque o reloj, con restauración del filtro original.
+- Control de activación y parada desde Ajustes avanzados y consulta local protegida por DUMP.
+- Captura de metadatos técnicos sin acceso al contenido de ventanas, teclas, textos o transmisión externa.
+- Verificación real de un evento del selector de fuentes, la expiración y la ausencia de nuevas escrituras tras detener el registro.
+- Actualización firmada con versionCode 22 y recuperación del comportamiento rc.6 preparada con versionCode 23.
+
 ## 2.0.0-rc.6
 
 - Apertura de las actividades compatibles de Ajustes en la tarea de MOD, con restauración del foco mediante Atrás.

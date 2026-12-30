@@ -58,7 +58,7 @@ final class Rutas {
             if(ajustesEnTareaPropia)i.setFlags(i.getFlags()&~Intent.FLAG_ACTIVITY_NEW_TASK);
             else i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             host.startActivity(i);
-            if(desdeMod)Redireccion.salidaConfirmada();
+            if(desdeMod){Redireccion.salidaConfirmada();DiagnosticoAvisos.salida();}
             return true;
         } catch (PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }

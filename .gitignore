@@ -41,6 +41,7 @@
 !/launcher/tools/PruebaDesvios.java
 !/launcher/tools/PruebaPreferencias.java
 !/launcher/tools/PruebaIconos.java
+!/launcher/tools/PruebaAvisos.java
 **/build/
 **/.gradle/
 **/local.properties

@@ -40,7 +40,9 @@ public final class PanelRapidoActivity extends Activity {
         configurar(getIntent());
     }
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);configurar(i);}
-    @Override protected void onDestroy(){limpiarObservador();super.onDestroy();}
+    @Override protected void onStart(){super.onStart();DiagnosticoAvisos.vista(true,true);}
+    @Override protected void onStop(){DiagnosticoAvisos.vista(true,false);super.onStop();}
+    @Override protected void onDestroy(){DiagnosticoAvisos.vista(true,false);limpiarObservador();super.onDestroy();}
     private void limpiarObservador(){
         if(contenido!=null){
             contenido.removeCallbacks(retirarDibujo);
@@ -115,6 +117,7 @@ public final class PanelRapidoActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean foco){
         super.onWindowFocusChanged(foco);
+        DiagnosticoAvisos.foco(true,foco);
         if(foco&&contenido!=null){completarMedida();if(!dibujado)contenido.postInvalidate();}
     }
     private void tablero(boolean avanzado){

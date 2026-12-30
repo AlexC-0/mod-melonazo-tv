@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="es.inicio7.tv"
-    android:versionCode="20" android:versionName="2.0.0-rc.6" android:installLocation="internalOnly">
+    android:versionCode="22" android:versionName="2.0.0-rc.7" android:installLocation="internalOnly">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="30" />
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -49,5 +49,6 @@
             android:theme="@style/PanelRapido" android:taskAffinity="es.inicio7.tv.rapido"
             android:launchMode="singleTop" android:excludeFromRecents="true" android:screenOrientation="landscape" />
         <receiver android:name=".Pausa" android:permission="android.permission.DUMP" android:exported="true" />
+        <receiver android:name=".ControlAvisos" android:permission="android.permission.DUMP" android:exported="true" />
     </application>
 </manifest>

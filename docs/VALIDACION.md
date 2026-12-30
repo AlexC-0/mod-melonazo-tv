@@ -1,6 +1,28 @@
 # Compatibilidad y validación
 
-Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.6, versionCode 20.
+Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.7, versionCode 22.
+
+## Validación de rc.7
+
+Android resolvió la acción `com.mitv.tvhome.action.TRIGGER_PUSH` al receptor `com.mitv.tvhome.atv/com.mitv.androidtv.notifications.PushTriggerReceiver`. El paquete declaraba el receptor y la acción, y se reconoció GuardService. La consulta concreta carecía de un despacho contemporáneo. Los despachos históricos acreditados en rc.6 no identifican el contenido ni el propietario de un cartel. Se conservan todos los componentes protegidos y no se aplicó una nueva desactivación promocional.
+
+Se verificó en la aplicación instalada la ampliación temporal del filtro de eventos. Una apertura lógica del selector nativo de fuentes produjo un registro de tipo 32, paquete `com.mitv.livetv`, actividad `com.mitv.livetv.input.SelectInputActivity` y estado `MOD_VISIBLE`. El registro de prueba ocupó 296 bytes. Se comprobaron la desactivación voluntaria, el archivo privado del resultado y la expiración automática de un periodo de un minuto. Tras caducar, el filtro original se recuperó y el número de registros y escrituras permaneció inalterado durante una nueva navegación.
+
+| Indicador | Diagnóstico apagado | Diagnóstico activo |
+|---|---:|---:|
+| Reposo, intervalo (s) | 12,336 | 12,318 |
+| CPU del proceso propio, equivalente a un núcleo (%) | 0 | 0,08 |
+| PSS al inicio (MiB) | 39,77 | 36,38 |
+| PSS al final (MiB) | 32,95 | 35,75 |
+| Escrituras del registro durante el reposo | 0 | 0 |
+| INPUT propio, muestras (ms) | 196, 108 | 111, 106 |
+| SET propio, muestras (ms) | 106, 96 | 92, 92 |
+
+La comparación corresponde al mismo proceso en reposo y a dos aperturas por panel. El acceso a los contadores de entrada y salida del proceso quedó indisponible. No se observó una ralentización de los paneles con el diagnóstico activo ni escrituras durante los intervalos de reposo. La PSS posterior difirió en 2,8 MiB en estas dos observaciones, con variación de memoria durante ambas. El resultado no acredita una diferencia sostenida de memoria o consumo energético. Se mantiene la implementación de los paneles de rc.6.
+
+Se verificaron el retorno desde Downloader, el foco y la apertura de Ajustes en la tarea de MOD, las rutas nativas, las preferencias, las 20 protecciones y las 27 exclusiones. HOME sigue resolviéndose a Google TV. Tras un reinicio normal confirmado por el contador de actividad, MOD ya estaba visible antes de cualquier apertura explícita. El comportamiento físico independiente de reposo y señal HDMI queda fuera de estas comprobaciones.
+
+Dos compilaciones offline independientes produjeron APK sin firmar idénticas byte a byte; sus ocho entradas coincidieron con la APK firmada instalada, excluidas las tres entradas de firma. La recuperación de rc.6 con versionCode 23 se verificó localmente y no fue necesaria.
 
 ## Validación de rc.6
 
