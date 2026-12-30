@@ -2,6 +2,22 @@
 
 Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.7, versionCode 22.
 
+## Restricción de superposiciones de Xiaomi
+
+El paquete `com.mitv.tvhome.atv` tiene un UID exclusivo para el usuario principal. El permiso declarado `SYSTEM_ALERT_WINDOW` estaba concedido y la operación AppOps en modo `default`. Se aplicó `ignore` únicamente a esa operación del paquete. Se comprobó físicamente el retorno a `default` y la posterior aplicación de `ignore`, conservando el paquete habilitado, sus 39 estados de concesión de permisos recogidos, cuatro modos de AppOps distintos del objetivo y las listas de otros paquetes para los cinco modos consultados.
+
+La [implementación de Android 11](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-11.0.0_r48/core/java/android/provider/Settings.java) vincula la comprobación de superposición utilizada por el gestor push con AppOps. En modo `ignore` esa comprobación resulta negativa según las reglas de Android. La [política de ventanas de Android 11](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-11.0.0_r48/services/core/java/com/android/server/policy/PhoneWindowManager.java) también contempla ocultar las ventanas de alerta cuando la operación se ignora. Las actividades ordinarias, los toasts y las notificaciones que usan otros mecanismos requieren atribución independiente. El paquete conserva el permiso declarado y no presenta concesión de `INTERNAL_SYSTEM_WINDOW` en la consulta realizada.
+
+Durante la validación se confirmó el retorno desde el selector nativo INPUT, la navegación de ambos paneles propios (121 ms para INPUT y 102 ms para SET), Ajustes generales con foco restaurado y la resolución de las siete aplicaciones, televisión en directo, canales, guía, tres entradas HDMI y una entrada AV. Estas resoluciones acreditan la disponibilidad técnica de las rutas. La ruta explícita del Dashboard de SET no llegó a primer plano con ninguno de los dos modos.
+
+Se produjo un retorno lógico desde Downloader que excedió la espera de la comprobación inicial. El procedimiento restauró el modo original. Una comparación posterior con espera acotada de veinte segundos confirmó el retorno y foco correctos en ambos modos: 2,572 s en `default` y 4,342 s en `ignore`. Las muestras individuales no permiten atribuir una diferencia sostenida de latencia. Se conservó la restricción tras completar la comparación y verificar las protecciones y preferencias.
+
+La opción de SET original del panel propio abrió su alternativa de Ajustes generales y conservó el foco al regresar. Se verificó una variación del nivel efectivo del altavoz de 21 a 22 por una pulsación lógica y su restauración a 21. La consulta de ventanas del indicador no devolvió una observación positiva, de modo que la verificación de volumen corresponde al nivel efectivo.
+
+La configuración de inactividad se confirmó antes de reiniciar: tiempo de pantalla 900000 ms, salvapantallas habilitado, suspensión ordinaria -1 y suspensión por falta de atención 14400000 ms. Se archivó el registro de avisos y se solicitó un reinicio normal con MOD visible y sin reproducción. Dos conexiones dirigidas posteriores agotaron el tiempo de respuesta de ADB. La persistencia de AppOps después del reinicio, la aparición automática de MOD y la transición completa del salvapantallas quedan pendientes. El último estado acreditado antes del reinicio es `ignore`, con las 20 protecciones, 27 exclusiones y la configuración de inactividad conservadas.
+
+El registro autónomo recuperado después de los recorridos contiene eventos del selector nativo y de Google TV. No contiene un evento promocional identificado. La consulta de registros filtrados tampoco acreditó un intento contemporáneo del gestor push. La restricción del mecanismo de superposición está verificada; la desaparición definitiva de todos los avisos requiere observación de uso posterior.
+
 ## Avisos de Xiaomi e inactividad
 
 En el firmware de referencia, el análisis de los manifiestos y las referencias de código de las aplicaciones instaladas confirma que el receptor `com.mitv.androidtv.notifications.PushTriggerReceiver` de `com.mitv.tvhome.atv` delega en `PushFetchManager`. El receptor admite los orígenes técnicos `device_enter`, `device_screenon` y `third_app_back_os`. El gestor consulta la capacidad de superposición y programa un receptor interno de respaldo. Se reconoció una alarma de ese receptor en el sistema.
