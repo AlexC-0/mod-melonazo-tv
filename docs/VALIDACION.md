@@ -2,6 +2,39 @@
 
 Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.7, versionCode 22.
 
+## Avisos de Xiaomi e inactividad
+
+En el firmware de referencia, el análisis de los manifiestos y las referencias de código de las aplicaciones instaladas confirma que el receptor `com.mitv.androidtv.notifications.PushTriggerReceiver` de `com.mitv.tvhome.atv` delega en `PushFetchManager`. El receptor admite los orígenes técnicos `device_enter`, `device_screenon` y `third_app_back_os`. El gestor consulta la capacidad de superposición y programa un receptor interno de respaldo. Se reconoció una alarma de ese receptor en el sistema.
+
+La ruta de procesamiento de mensajes incluye una rama de notificación con gravedad 53 (superior derecha), identificada en el código como `Corner`, y admite contenido con imagen y acciones. Esta implementación es compatible con los avisos flotantes descritos. La atribución del cartel concreto requiere un evento contemporáneo. La consulta del registro temporal recuperó cero eventos y el filtro ampliado estaba suspendido mientras otra aplicación ocupaba la pantalla. Las consultas filtradas de registros, ventanas y notificaciones tampoco acreditaron un cartel promocional durante la intervención.
+
+La preferencia interna `push_switch` pertenece al almacenamiento privado de la aplicación fabricante y su escritura se encuentra en la configuración de lanzamiento procesada por `ScheduleMgr`. No se localizó un control local soportado que permita aislar únicamente los carteles. Los canales `default`, `high` y `max` son creados por la ruta de notificaciones push. La consulta efectiva de preferencias de notificación del paquete confirmó importancia 1 en los tres canales. La ventana de esquina usa otra ruta de presentación. La implementación también contiene flujos de consentimiento y recomendaciones. `CMPPushActivity` de Xiaomi TV+ utiliza una biblioteca de gestión de consentimiento. La revocación general del permiso de superposición afectaría a otras rutas del paquete, por lo que se conservan sus estados y protecciones.
+
+El [informe de compatibilidad comunitario del mismo modelo y firmware](https://github.com/Gathin23/cleanyourtv/issues/53) coincide en el comportamiento de HOME y documenta desactivaciones más amplias que dependen de la recuperación y del mando. Se mantienen los estados de Google TV, SetupWraith, Xiaomi TV y Xiaomi TV+.
+
+### Temporizadores de pantalla
+
+Se verificó en el servicio de energía que el salvapantallas de Google TV está habilitado al finalizar el tiempo de pantalla (`com.google.android.apps.tv.dreamx/.service.Backdrop`). El estado de sueño y la protección de inactividad se consultaron independientemente.
+
+| Configuración efectiva | Original | Final |
+|---|---:|---:|
+| Tiempo de pantalla (ms) | 600000 | 900000 |
+| Suspensión ordinaria (ms) | -1 | -1 |
+| Suspensión por falta de atención (ms) | 14400000 | 14400000 |
+| Salvapantallas habilitado | Sí | Sí |
+| Activación al finalizar el tiempo de pantalla | Sí | Sí |
+| Mantener pantalla activa mediante alimentación | No | No |
+
+El tiempo de pantalla se amplió de diez a quince minutos mediante la configuración System `screen_off_timeout` del usuario principal. El [mecanismo de suspensión por falta de atención de Android 11](https://source.android.com/docs/core/power/tv-standby) conserva su plazo de cuatro horas. El ajuste ordinario de suspensión continúa en -1. El diario privado conserva el valor original y permite restaurarlo mediante las herramientas locales, con comprobación del valor efectivo y del resto de configuraciones.
+
+Android confirmó pantalla encendida y la misma cantidad de sesiones multimedia activas y reproductores de audio activos antes y después del ajuste. El tiempo de inactividad informado por el sistema avanzó entre ambas lecturas sin reiniciarse. Estos datos acreditan el cambio efectivo sin interrumpir la sesión durante la comprobación. La medición completa de una transición automática, la persistencia tras reinicio y la reanudación física quedan pendientes de una sesión libre de uso.
+
+La consulta posterior, durante una sesión multimedia activa, confirmó nuevamente los 900000 ms de pantalla y los restantes valores originales. No se realizó una transición forzada ni un reinicio durante el uso.
+
+En tres intervalos consecutivos de cinco segundos durante reproducción, la ocupación global calculada a partir de `top` fue 35,25 %, 37,00 % y 35,50 %. `media.extractor`, `com.mitv.tvhome.atv`, MOD y Google TV mostraron 0,0 % por proceso en esas tres muestras. `logd` mostró 1,2 %, 1,6 % y 1,2 %. La memoria disponible en la consulta posterior fue de aproximadamente 683 MiB, con unos 662 MiB libres en la partición de datos (84 % de ocupación). No se obtuvo una serie comparable en reposo debido a la reproducción activa.
+
+La aplicación permanece en rc.7, versionCode 22, con las 20 protecciones, 27 exclusiones y animaciones a 0,5x confirmadas. El ajuste del sistema es independiente del APK.
+
 ## Validación de rc.7
 
 Android resolvió la acción `com.mitv.tvhome.action.TRIGGER_PUSH` al receptor `com.mitv.tvhome.atv/com.mitv.androidtv.notifications.PushTriggerReceiver`. El paquete declaraba el receptor y la acción, y se reconoció GuardService. La consulta concreta carecía de un despacho contemporáneo. Los despachos históricos acreditados en rc.6 no identifican el contenido ni el propietario de un cartel. Se conservan todos los componentes protegidos y no se aplicó una nueva desactivación promocional.
