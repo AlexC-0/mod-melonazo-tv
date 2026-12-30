@@ -2,6 +2,46 @@
 
 Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.7, versionCode 22.
 
+## Persistencia del permiso e inactividad efectiva
+
+La comunicación ADB con el destino registrado se recuperó sin modificar la configuración de red. El contador de actividad pasó de 18078,88 s antes del reinicio a 1873,38 s en la primera comprobación posterior, con arranque del sistema completo. El modo `ignore` de `SYSTEM_ALERT_WINDOW` de `com.mitv.tvhome.atv` persiste. Se verificaron nuevamente su UID exclusivo, los 39 estados de concesión de permisos recogidos, los cuatro modos AppOps ajenos a la operación y las listas de otros paquetes para los modos comparados, que eran iguales a los registros anteriores.
+
+MOD ya estaba visible antes de cualquier intervención de navegación. La primera conexión disponible tuvo lugar varios minutos después del arranque; el estado observado confirma que MOD funciona tras el reinicio, mientras que el instante exacto de su apertura inicial no está acreditado.
+
+Se comprobó el tiempo efectivo del salvapantallas durante un periodo de inactividad auténtico sin reproducción ni pulsaciones inyectadas. Las 16 observaciones mantuvieron el mismo contador de actividad hasta la transición.
+
+| Estado | Inactividad medida |
+|---|---:|
+| Última observación con MOD visible y sistema despierto | 886,438 s |
+| Primera observación en estado `Dreaming` | 902,939 s |
+
+La transición efectiva se produjo dentro del intervalo de 14 min 46,438 s a 15 min 2,939 s, que contiene los 900 s configurados. La pantalla conservó el estado ON durante el salvapantallas. El componente identificado fue `com.google.android.apps.tv.dreamx/com.google.android.apps.tv.dreamx.service.Backdrop`.
+
+La reanudación lógica se ejecutó después de concluir la medición. El sistema volvió a `Awake`, MOD recuperó el primer plano y se reconoció foco en la tarjeta 10, con siete aplicaciones disponibles. La comparación de la posición exacta del foco anterior al salvapantallas queda fuera de esta medición, que registró exclusivamente estados de energía y disponibilidad. Se mantienen los temporizadores de 15 minutos de pantalla, suspensión ordinaria -1 y suspensión por falta de atención de cuatro horas.
+
+Tras el reinicio se confirmaron la conservación del orden de las siete aplicaciones, las preferencias y las redirecciones. El selector INPUT volvió a MOD en 1528 ms, con foco en la tarjeta de origen. Ajustes generales regresó al panel propio en 2321 ms con el foco conservado. Los paneles rápidos registraron 118 ms (INPUT) y 116 ms (SET). Se resolvieron las siete rutas de aplicaciones, televisión en directo, canales, guía, tres entradas HDMI y una AV. La alternativa de SET conserva su resolución técnica; la señal física de cada entrada queda fuera de esta comprobación.
+
+Se archivaron cinco eventos técnicos de la observación anterior, incluidos el selector, Google TV y el indicador de volumen. Android había detenido la sesión por reinicio. Se reactivó la observación con una duración limitada al tiempo restante del plazo original, ligeramente inferior a su vencimiento previo. Las protecciones y la restricción del paquete permanecieron intactas.
+
+### Comparación del retorno desde aplicaciones
+
+Se realizaron doce retornos lógicos desde Downloader, seis por cada modo de AppOps, mediante bloques equilibrados y una comprobación adicional con la aplicación ya utilizada. Se mantuvieron las preferencias y se confirmó el foco. Los tiempos se miden desde el envío lógico de HOME hasta la comprobación de actividad y foco por ADB. Una espera agotada de 21960 ms se contabiliza como fallo y se excluye de las estadísticas de tiempos válidos.
+
+| Indicador (ms) | default | ignore |
+|---|---:|---:|
+| Retornos válidos / intentos | 6/6 | 5/6 |
+| Mínimo | 2242 | 2370 |
+| Máximo | 3317 | 4700 |
+| Media | 2632,83 | 3344,20 |
+| Mediana | 2560,50 | 2678,00 |
+| Desviación estándar muestral | 377,79 | 1162,29 |
+
+En la primera serie, el modo restringido presentó mayor variabilidad de retorno. La segunda serie produjo retornos válidos de 2370 y 2454 ms con `ignore`, frente a 2424 y 3317 ms con `default`. El aumento no se reprodujo sistemáticamente. La mediana agregada difirió en 117,5 ms.
+
+En el retorno fallido, la apertura de Google TV desde HOME dio lugar a una solicitud de apertura de MOD. Un segundo inicio de HOME, solicitado por Google TV 166 ms después de la solicitud de MOD, precedió a la reanudación de Google TV. No se observó una reanudación de MOD en ese intervalo. La traza distingue el solicitante de la actividad del paquete que contiene el mecanismo promocional. No se acreditó una denegación de superposición asociada a la colisión.
+
+Se recuperó la restricción `ignore` tras las comparaciones. La hora relativa de la última denegación registrada por AppOps correspondía a un evento anterior a la intervención. El registro autónomo reactivado contenía únicamente un evento técnico de Google TV y la consulta filtrada de registros no acreditó un intento promocional nuevo. La evidencia disponible no justifica una modificación de la aplicación ni una conclusión definitiva sobre la desaparición de los anuncios.
+
 ## Restricción de superposiciones de Xiaomi
 
 El paquete `com.mitv.tvhome.atv` tiene un UID exclusivo para el usuario principal. El permiso declarado `SYSTEM_ALERT_WINDOW` estaba concedido y la operación AppOps en modo `default`. Se aplicó `ignore` únicamente a esa operación del paquete. Se comprobó físicamente el retorno a `default` y la posterior aplicación de `ignore`, conservando el paquete habilitado, sus 39 estados de concesión de permisos recogidos, cuatro modos de AppOps distintos del objetivo y las listas de otros paquetes para los cinco modos consultados.
@@ -14,7 +54,7 @@ Se produjo un retorno lógico desde Downloader que excedió la espera de la comp
 
 La opción de SET original del panel propio abrió su alternativa de Ajustes generales y conservó el foco al regresar. Se verificó una variación del nivel efectivo del altavoz de 21 a 22 por una pulsación lógica y su restauración a 21. La consulta de ventanas del indicador no devolvió una observación positiva, de modo que la verificación de volumen corresponde al nivel efectivo.
 
-La configuración de inactividad se confirmó antes de reiniciar: tiempo de pantalla 900000 ms, salvapantallas habilitado, suspensión ordinaria -1 y suspensión por falta de atención 14400000 ms. Se archivó el registro de avisos y se solicitó un reinicio normal con MOD visible y sin reproducción. Dos conexiones dirigidas posteriores agotaron el tiempo de respuesta de ADB. La persistencia de AppOps después del reinicio, la aparición automática de MOD y la transición completa del salvapantallas quedan pendientes. El último estado acreditado antes del reinicio es `ignore`, con las 20 protecciones, 27 exclusiones y la configuración de inactividad conservadas.
+La configuración de inactividad se confirmó antes de reiniciar: tiempo de pantalla 900000 ms, salvapantallas habilitado, suspensión ordinaria -1 y suspensión por falta de atención 14400000 ms. Se archivó el registro de avisos y se solicitó un reinicio normal con MOD visible y sin reproducción. Dos conexiones dirigidas posteriores agotaron el tiempo de respuesta de ADB. En aquella comprobación quedaron pendientes la persistencia de AppOps, la primera aparición de MOD y la transición completa del salvapantallas. Los resultados posteriores figuran en el apartado de persistencia e inactividad efectiva. El último estado acreditado antes del reinicio es `ignore`, con las 20 protecciones, 27 exclusiones y la configuración de inactividad conservadas.
 
 El registro autónomo recuperado después de los recorridos contiene eventos del selector nativo y de Google TV. No contiene un evento promocional identificado. La consulta de registros filtrados tampoco acreditó un intento contemporáneo del gestor push. La restricción del mecanismo de superposición está verificada; la desaparición definitiva de todos los avisos requiere observación de uso posterior.
 
@@ -43,7 +83,7 @@ Se verificó en el servicio de energía que el salvapantallas de Google TV está
 
 El tiempo de pantalla se amplió de diez a quince minutos mediante la configuración System `screen_off_timeout` del usuario principal. El [mecanismo de suspensión por falta de atención de Android 11](https://source.android.com/docs/core/power/tv-standby) conserva su plazo de cuatro horas. El ajuste ordinario de suspensión continúa en -1. El diario privado conserva el valor original y permite restaurarlo mediante las herramientas locales, con comprobación del valor efectivo y del resto de configuraciones.
 
-Android confirmó pantalla encendida y la misma cantidad de sesiones multimedia activas y reproductores de audio activos antes y después del ajuste. El tiempo de inactividad informado por el sistema avanzó entre ambas lecturas sin reiniciarse. Estos datos acreditan el cambio efectivo sin interrumpir la sesión durante la comprobación. La medición completa de una transición automática, la persistencia tras reinicio y la reanudación física quedan pendientes de una sesión libre de uso.
+Android confirmó pantalla encendida y la misma cantidad de sesiones multimedia activas y reproductores de audio activos antes y después del ajuste. El tiempo de inactividad informado por el sistema avanzó entre ambas lecturas sin reiniciarse. Estos datos acreditan el cambio efectivo sin interrumpir la sesión durante la comprobación. En aquella comprobación permanecieron pendientes la transición automática y la persistencia tras reinicio. Ambas se comprobaron posteriormente mediante estados de Android y una reanudación lógica, descritas en el apartado de persistencia e inactividad efectiva.
 
 La consulta posterior, durante una sesión multimedia activa, confirmó nuevamente los 900000 ms de pantalla y los restantes valores originales. No se realizó una transición forzada ni un reinicio durante el uso.
 
