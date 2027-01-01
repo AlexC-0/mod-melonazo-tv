@@ -32,7 +32,7 @@ adb -s DESTINO_AUTORIZADO install --no-incremental -r -f --user 0 MOD-MELONAZO-T
 adb disconnect DESTINO_AUTORIZADO
 ```
 
-ADB debe confirmar el transporte y la instalación. Abre MOD en la lista de aplicaciones. La redirección de Inicio es opcional, se activa desde Ajustes avanzados y requiere consentimiento en Accesibilidad del propio televisor. El selector original de Fuentes y el mecanismo de recuperación conservan las funciones del fabricante.
+El cierre dirigido se confirma consultando el estado del transporte en el servidor ADB local hasta acreditar su ausencia. La configuración de depuración y las autorizaciones permanecen bajo control del propietario. ADB debe confirmar el transporte y la instalación. Abre MOD en la lista de aplicaciones. La redirección de Inicio es opcional, se activa desde Ajustes avanzados y requiere consentimiento en Accesibilidad del propio televisor. El selector original de Fuentes y el mecanismo de recuperación conservan las funciones del fabricante.
 
 En una actualización, conserva la firma anterior y emplea un versionCode superior al instalado. Para recuperar un comportamiento anterior, firma su código con un versionCode todavía superior. Así se mantienen el paquete y sus preferencias. Los respaldos y restauradores específicos de una instalación se guardan en privado.
 
