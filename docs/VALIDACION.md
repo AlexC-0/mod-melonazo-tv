@@ -1,26 +1,59 @@
 # Compatibilidad y validación
 
-Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Última candidata instalada y comprobada 2.0.0-rc.7, versionCode 22. RC.8 (versionCode 24) se encuentra compilada y firmada, pendiente de instalación y validación física.
+Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Última candidata instalada y comprobada 2.0.0-rc.8, versionCode 24, con firma original y recuperación de rc.7 disponible.
 
 ## Validación local de rc.8
 
 La revisión de estabilidad se fundamenta en la secuencia previamente registrada de una segunda apertura de Google TV situada 166 ms después de la solicitud de MOD. Se implementó una transición acotada que agrupa eventos HOME exactos y permite cancelar solicitudes ante eventos posteriores de las rutas conocidas. Se restablece el filtro al vincular Accesibilidad, se cancelan operaciones al suspender la pantalla y se descartan instancias de servicio obsoletas. La reanudación sin evento HOME exacto no provoca una apertura automática.
 
-Los menús de Fuentes y Ajustes seleccionan inicialmente sus nuevas opciones de vista rápida. Las teclas INPUT y SETTINGS se tratan solo cuando la actividad propia recibe los eventos, sin pedir filtrado global. Android puede interceptar físicamente esas teclas mediante la política del fabricante. La integración física y la repetición del volumen quedan pendientes para rc.8.
+Los menús de Fuentes y Ajustes seleccionan inicialmente sus nuevas opciones de vista rápida. Las teclas INPUT y SETTINGS se tratan solo cuando la actividad propia recibe los eventos, sin pedir filtrado global. Android puede interceptar físicamente esas teclas mediante la política del fabricante. La comprobación física posterior confirmó que INPUT y SET continúan abriendo los paneles nativos. Se observó latencia residual de los controles de volumen y de ambos menús.
 
 Las pruebas Java de redirección, transiciones acotadas y teclas locales superaron 96 casos. Se comprobaron 1368 transiciones de foco, 49 movimientos de preferencias y 91 casos de registro diagnóstico. Las pruebas Node.js superaron 170 casos. La candidata y la recuperación se firmaron con el certificado original. Dos compilaciones independientes produjeron artefactos idénticos byte a byte; las ocho entradas coincidieron con la APK firmada, excluidas las tres entradas de firma.
 
-Durante la comprobación del dispositivo, la dirección registrada respondió en red, pero el servicio TCP de ADB rechazó la conexión. La captura del estado del launcher, servicios y energía y las comprobaciones reales de arranque, suspensión, mando y latencia no pudieron realizarse. No se instaló rc.8 ni se modificó el sistema del televisor. El estado vigente del permiso de superposición y la configuración de inactividad se verificarán cuando vuelva a estar disponible ADB. Los resultados históricos de rc.7 se conservan en los apartados siguientes.
+En el primer intento, la dirección registrada respondió en red con rechazo TCP del puerto ADB. La instalación quedó aplazada hasta recuperar la conectividad y validar de nuevo la identidad y el estado. Los resultados históricos de rc.7 se conservan en los apartados siguientes.
 
 ### Disponibilidad de ADB y procedimientos de cierre
 
-Las comprobaciones de recuperación confirmaron una única instancia local de Platform-Tools 36.0.0, con servidor en la interfaz de bucle local y sin variables de entorno que alterasen el transporte. La dirección del televisor confirmada por el propietario respondía a ICMP; la ruta efectiva y la conexión TCP desde Windows se comprobaron de forma dirigida. El puerto 5555 rechazó la conexión. Tampoco se detectó un anuncio ADB del destino mediante mDNS. Dos puertos alternativos documentados para otros firmware (5877 y 7637) mostraron el mismo rechazo.
+Las comprobaciones de recuperación confirmaron una única instancia local de Platform-Tools 36.0.0, con servidor en la interfaz de bucle local y sin variables de entorno que alterasen el transporte. La dirección inicialmente indicada por el propietario respondía a ICMP; la ruta efectiva y la conexión TCP desde Windows se comprobaron de forma dirigida. El puerto 5555 rechazó la conexión. Tampoco se detectó un anuncio ADB del destino mediante mDNS. Dos puertos alternativos documentados para otros firmware (5877 y 7637) mostraron el mismo rechazo.
 
 La [referencia del mismo modelo y firmware](https://github.com/Gathin23/cleanyourtv/issues/53) documenta ADB por TCP en el puerto 5555 con Depuración USB activada. La [documentación de incidencias](https://github.com/Gathin23/cleanyourtv/blob/main/docs/TROUBLESHOOTING.md) distingue la indisponibilidad del puerto del fallo de autorización. La [documentación de Android TV](https://developers.google.com/cast/docs/android_tv_receiver/debugging) contempla una conexión USB en modo dispositivo para habilitar ADB TCP cuando existe un puerto compatible. No se ha acreditado esa interfaz en el televisor de referencia.
 
 La revisión de los procedimientos de mantenimiento y los registros disponibles confirmó que el cierre ejecuta `adb disconnect` sobre el destino y que los verificadores consultan su ausencia en el servidor local. No se encontraron operaciones que desactiven el servicio ADB de Android. Se actualizó el cierre explícito de mantenimiento para exigir la confirmación independiente y conservar la configuración de depuración del dispositivo. Las 172 pruebas Node.js del entorno local superaron la ejecución.
 
-La APK de rc.8 y la recuperación de rc.7 se verificaron nuevamente con el certificado original y sin recompilar. Los dos artefactos independientes de rc.8 conservados son idénticos y sus ocho entradas coinciden con la APK firmada. El rechazo TCP impide consultar el estado interno de adbd, comprobar la identidad de Android y efectuar la instalación. La causa interna y la validación física siguen pendientes.
+La APK de rc.8 y la recuperación de rc.7 se verificaron nuevamente con el certificado original y sin recompilar. Los dos artefactos independientes de rc.8 conservados son idénticos y sus ocho entradas coinciden con la APK firmada. El rechazo TCP inicial impedía consultar el estado interno de adbd y comprobar la identidad de Android. Una captura nativa de Windows, filtrada a la dirección anterior y a cabeceras TCP, registró cinco SYN y cinco RST-ACK concordantes con la identidad de enlace de ese destino. La IPv4 vigente después de reconectar Wi-Fi correspondía a una identidad de enlace diferente y permitió validar la identidad Android del registro original. La evidencia de la dirección anterior no acredita un fallo interno de adbd en la televisión. La reconexión Wi-Fi y la actualización de la dirección permitieron recuperar ADB.
+
+En la televisión identificada se verificaron `adb_enabled=1`, las opciones de desarrollador activadas, `init.svc.adbd=running`, `service.adb.tcp.port=5555` y escucha TCP en `*:5555`. La depuración Wi-Fi moderna constaba desactivada. El puerto volvió a responder después de un reinicio normal, una vez restablecida la red. En las reconexiones fue necesario aceptar la autorización de Android. La persistencia automática de esa autorización queda sin confirmar. Se conservaron las claves locales y la configuración del televisor.
+
+## Validación instalada de rc.8
+
+La actualización de rc.7 a rc.8 conservó el paquete, la firma, las preferencias y el orden de las siete aplicaciones. Antes de instalar se detectaron dos escalas de animación en 1,0x y se recuperó la referencia previa de 0,5x en las tres escalas. Se verificaron las 20 protecciones, 27 exclusiones, el bloqueo de WebContent y YouTube Music, AppOps `ignore` de Xiaomi y los temporizadores existentes. La recuperación no fue necesaria.
+
+| Indicador | Muestras | Mediana |
+|---|---|---:|
+| Panel rápido Fuentes, primer dibujo y foco (ms) | 214, 107, 107 | 107 |
+| Panel rápido Ajustes, primer dibujo y foco (ms) | 137, 106, 101 | 106 |
+| Retorno lógico desde Downloader (ms) | 3633, 2612, 4200 | 3633 |
+| INPUT nativo tras reinicio (ms) | 1965, 1420, 1397 | 1420 |
+| SET nativo tras reinicio (ms) | 1437, 1473, 1446 | 1446 |
+
+Los seis recorridos de los paneles propios y los tres retornos de aplicación conservaron el foco previsto. El selector original de fuentes retornó a MOD en 1556 ms y Ajustes generales en 3594 ms en la validación inicial. Las seis aperturas lógicas de los paneles nativos posteriores al reinicio confirmaron el retorno. Los tiempos propios se miden dentro de MOD; las aperturas y retornos nativos incluyen los comandos ADB y la comprobación de foco. La prueba física confirmó la redirección desde Google TV Home, con aparición breve de Google TV y latencia residual de INPUT, SET y volumen. No se habilitó el filtrado global de teclas. La desaparición de la interfaz original durante el retorno carece de confirmación.
+
+Tras el reinicio se confirmó `sys.boot_completed=1`, el contador de actividad reducido, RC.8 instalada y MOD visible en la primera observación autorizada. El momento exacto del primer dibujo del tablero no quedó medido.
+
+En una prueba física de encendido se observó Google TV. El contador de actividad comprobó otro reinicio del sistema, con dos solicitudes iniciales de HOME de Google TV separadas por aproximadamente un segundo y una apertura de MOD unos 65 s después. MOD estaba visible y el servicio de Inicio vinculado en la consulta posterior. La secuencia no permite acreditar el origen de la demora.
+
+La suspensión lógica mediante `KEYCODE_SLEEP` interrumpió el transporte ADB. Tras reanudar con el mando, el contador de actividad pasó de 338,27 a 429,20 s y se conservó el sistema en ejecución. Se confirmó físicamente MOD visible, el puerto 5555 disponible, la depuración habilitada, RC.8 y las protecciones. La reconexión requirió una nueva autorización en pantalla.
+
+La primera observación prolongada se interrumpió al cambiar el contador de actividad de Android después de 420,155 s de reposo acreditado. En el segundo ensayo se registraron 54 observaciones. La transición de `Awake` a `Dreaming` tuvo lugar entre 898,400 y 914,694 s de inactividad. El intervalo contiene los 900 s configurados. Se identificó Backdrop, se verificó la vuelta a `Awake` con MOD visible mediante una reanudación lógica y se cerró ADB. Una prueba TCP independiente confirmó que el puerto seguía disponible después de la reanudación y que el transporte dirigido había desaparecido del servidor local.
+
+| Reposo, dos lecturas válidas de top y contadores de /proc/stat | Antes del reinicio | Después del reinicio |
+|---|---:|---:|
+| CPU activa global, excluida espera E/S (%) | 44,85 | 4,86 |
+| logd, equivalente a un núcleo (%) | 54,9 | 0,9 |
+| Espera E/S global media de top (%) | 27,63 | 0 |
+| RAM disponible (MiB) | 794,79 | 1008,63 |
+
+MOD y Google TV presentaron 0,0 % de CPU en las lecturas válidas durante ambos intervalos. La reducción de carga tras reiniciar es una observación temporal. Las muestras disponibles no identifican la causa del consumo de logd o la espera E/S ni demuestran una mejora sostenida de la respuesta física del mando.
 
 ## Persistencia del permiso e inactividad efectiva
 

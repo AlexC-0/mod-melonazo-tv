@@ -7,7 +7,7 @@
 - Conservación del menú, posición de foco y edición de orden al recrear Inicio.
 - Acceso directo a los paneles rápidos desde Fuentes y Ajustes y respuesta local a INPUT y SET cuando la actividad recibe esas teclas.
 - Nueva medición de dibujo y foco al reutilizar un panel existente.
-- Candidata firmada con versionCode 24 y recuperación independiente de rc.7 con versionCode 25. Instalación y validación física pendientes.
+- Candidata instalada con versionCode 24 y recuperación independiente de rc.7 con versionCode 25, firmadas con el certificado original. Se verificaron los paneles propios, tres retornos consecutivos, las rutas nativas, el reinicio, la suspensión y el salvapantallas de quince minutos. La latencia residual de los controles físicos permanece en evaluación.
 
 ## 2.0.0-rc.7
 

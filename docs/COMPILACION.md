@@ -23,7 +23,7 @@ El comando solicita la contraseña. Mantén las claves fuera del repositorio. An
 
 ## Instalación en la televisión propia
 
-Con la depuración habilitada, conecta ADB únicamente al dispositivo autorizado. Sustituye el marcador por su dirección y puerto de conexión.
+Con la depuración habilitada, conecta ADB únicamente al dispositivo autorizado. Sustituye el marcador por la dirección IPv4 vigente mostrada en la configuración de red de la televisión y su puerto de conexión. Si la dirección ha cambiado por DHCP, verifica la identidad registrada antes de cualquier intervención.
 
 ```powershell
 adb connect DESTINO_AUTORIZADO
@@ -38,7 +38,7 @@ En una actualización, conserva la firma anterior y emplea un versionCode superi
 
 Las pruebas Java de foco, preferencias, redirección, caché y registro temporal se encuentran en `launcher/tools`. Compila `PruebaFoco`, `PruebaPreferencias`, `PruebaDesvios`, `PruebaIconos` y `PruebaAvisos` con las clases `Navegacion`, `Preferencias`, `FiltroEventos`, `TransicionInicio`, `AtajoPanel`, `EstadoIcono` y `RegistroAvisos` y ejecútalos con el JDK. No requieren una televisión.
 
-RC.8 utiliza versionCode 24. La recuperación de rc.7 utiliza versionCode 25. Ambos artefactos se han firmado y comprobado localmente; la correspondencia física con una instalación de rc.8 está pendiente.
+RC.8 utiliza versionCode 24. La recuperación de rc.7 utiliza versionCode 25. Ambos artefactos se han firmado y comprobado localmente. La actualización instalada de rc.8 se identificó por versión y huella, con preferencias conservadas. La recuperación de rc.7 permanece disponible.
 
 ## Recursos y dependencias
 

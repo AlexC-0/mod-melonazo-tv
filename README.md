@@ -8,9 +8,9 @@ Aplicación nativa para Android TV, desarrollada como interfaz alternativa para 
 
 ## Estado del proyecto
 
-**2.0.0-rc.8 · versionCode 24**. Candidata compilada y firmada, pendiente de instalación y validación física. Incorpora la gestión acotada de transiciones HOME, la restauración de la vista al recrear la actividad y accesos rápidos desde Fuentes y Ajustes. Google TV sigue siendo el Inicio efectivo del firmware de referencia, aunque Android reconoce el rol de Inicio de MOD.
+**2.0.0-rc.8 · versionCode 24**. Candidata instalada y verificada en el dispositivo de referencia, con la firma original. Incorpora la gestión acotada de transiciones HOME, la restauración de la vista al recrear la actividad y accesos rápidos desde Fuentes y Ajustes. Google TV sigue siendo el Inicio efectivo del firmware de referencia, aunque Android reconoce el rol de Inicio de MOD.
 
-La última instalación verificada corresponde a 2.0.0-rc.7 (versionCode 22). Se comprobó la persistencia del bloqueo de superposiciones de Xiaomi y el salvapantallas de quince minutos. La estabilidad de rc.8 tras arranque y suspensión y el efecto sobre los tiempos físicos del mando quedan pendientes. La desaparición definitiva de los avisos requiere evidencia de uso.
+Se ha recuperado la conectividad ADB, comprobado el funcionamiento de rc.8 después de reiniciar y reanudar una suspensión, y conservado las preferencias y el bloqueo selectivo de superposiciones. En un encendido físico apareció inicialmente Google TV. Los paneles rápidos propios y los recorridos de navegación inyectada están verificados. Las teclas físicas INPUT y SET conservan las rutas del fabricante y se ha observado latencia residual en ellas y en el indicador de volumen. El salvapantallas de quince minutos y la reanudación a MOD se comprobaron también en una observación prolongada. La desaparición definitiva de los avisos requiere evidencia de uso.
 
 ## Funciones
 
@@ -18,7 +18,7 @@ La última instalación verificada corresponde a 2.0.0-rc.7 (versionCode 22). Se
 - SmartTube, Stremio, YouTube, Prime Video, HBO Max, Spotify y Downloader.
 - TV en directo, canales, guía, consola, fuentes, multimedia y ajustes.
 - Selector de fuentes propio, acceso al selector original y rutas HDMI/AV validadas por Android.
-- Paneles ligeros de Fuentes y Ajustes con acceso seleccionado desde sus menús. RC.8 admite INPUT y SET dentro de MOD cuando Android entrega el evento a su actividad. La asignación física del firmware está pendiente de validación.
+- Paneles ligeros de Fuentes y Ajustes con acceso seleccionado desde sus menús. RC.8 admite INPUT y SET dentro de MOD cuando Android entrega el evento a su actividad. La prueba física confirmó la apertura de los paneles nativos con esas teclas y el retorno a MOD desde el selector de fuentes.
 - Caché acotada de iconos locales y redirección de Inicio opcional con consentimiento.
 - Diagnóstico temporal de avisos mediante eventos técnicos, con control en Ajustes avanzados y registro privado de capacidad limitada.
 
