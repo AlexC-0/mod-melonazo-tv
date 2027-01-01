@@ -72,6 +72,56 @@ public class PruebaDesvios {
         FiltroEventos selector=new FiltroEventos();
         selector.confirmado(5100);selector.perdido(5600);
         comprobar("REPETIDO".equals(selector.decidir(true,FiltroEventos.TV,FiltroEventos.SELECTOR,0,5650,5800,true,false)));
+        // Eventos atrasados no reabren HOME tras el antirrebote ni después de suspender.
+        FiltroEventos ordenado=new FiltroEventos();
+        ordenado.solicitado(5000,4900,false);
+        comprobar("REPETIDO".equals(ordenado.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,4800,5100,true,false)));
+        ordenado.reiniciar(6000);
+        comprobar("REPETIDO".equals(ordenado.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,5999,6050,true,false)));
+        comprobar("ACEPTADO".equals(ordenado.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,6050,6100,true,false)));
+        ordenado.solicitado(6100,6050,false);
+        comprobar("REINTENTO".equals(ordenado.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,6266,6266,true,false)));
+        ordenado.solicitado(6266,6266,true);
+        comprobar("REPETIDO".equals(ordenado.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,6267,6300,true,false)));
+        TransicionInicio transicion=new TransicionInicio();
+        comprobar(transicion.ofrecer(1000,1010));
+        comprobar(transicion.espera(1010)==220);
+        comprobar(transicion.tomar(1200)==-1 && transicion.pendiente());
+        comprobar(!transicion.ofrecer(999,1150));
+        // La segunda solicitud a 166 ms se fusiona con la primera, sin un segundo lanzamiento.
+        comprobar(transicion.ofrecer(1166,1176));
+        comprobar(transicion.espera(1176)==220);
+        comprobar(transicion.tomar(1396)==1166 && !transicion.pendiente());
+        comprobar(transicion.tomar(1400)==-1);
+        comprobar(transicion.ofrecer(2000,2010));
+        comprobar(!transicion.cancelarPor(1999));
+        comprobar(transicion.cancelarPor(2020));
+        comprobar(!transicion.pendiente()&&transicion.tomar(2400)==-1);
+        comprobar(transicion.ofrecer(3000,3010));
+        comprobar(transicion.ofrecer(3190,3200));
+        comprobar(transicion.ofrecer(3400,3400));
+        comprobar(transicion.espera(3400)==10);
+        comprobar(!transicion.ofrecer(3411,3411));
+        comprobar(transicion.tomar(3410)==3400);
+        comprobar(!transicion.ofrecer(4000,4900));
+        comprobar(transicion.ofrecer(5000,5790));
+        comprobar(transicion.tomar(5801)==-1&&!transicion.pendiente());
+        comprobar(transicion.ofrecer(6000,6010));transicion.cancelar();
+        comprobar(!transicion.pendiente()&&transicion.tomar(6400)==-1);
+        AtajoPanel atajo=new AtajoPanel();
+        comprobar(atajo.evento(24,true,false,false,true)==AtajoPanel.PASAR);
+        comprobar(atajo.evento(25,true,true,false,true)==AtajoPanel.PASAR);
+        comprobar(atajo.evento(178,true,false,false,true)==AtajoPanel.CONSUMIR);
+        comprobar(atajo.evento(178,true,true,false,true)==AtajoPanel.CONSUMIR);
+        comprobar(atajo.evento(178,false,false,false,true)==AtajoPanel.INPUT);
+        comprobar(atajo.evento(176,true,false,false,false)==AtajoPanel.PASAR);
+        comprobar(atajo.evento(176,true,false,false,true)==AtajoPanel.CONSUMIR);
+        comprobar(atajo.evento(176,false,false,true,true)==AtajoPanel.CONSUMIR);
+        comprobar(atajo.evento(176,true,false,false,true)==AtajoPanel.CONSUMIR);
+        atajo.cancelar();
+        comprobar(atajo.evento(176,false,false,false,true)==AtajoPanel.CONSUMIR);
+        comprobar(atajo.evento(176,true,false,false,true)==AtajoPanel.CONSUMIR);
+        comprobar(atajo.evento(176,false,false,false,true)==AtajoPanel.SET);
         System.out.println("Filtro de eventos y bloqueo de bucles: "+pruebas+" casos superados.");
     }
 }

@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.0-rc.8
+
+- Agrupación acotada de solicitudes HOME exactas, rechazo de eventos obsoletos y cancelación ante una transición relevante, foco propio, suspensión o desvinculación del servicio.
+- Restauración de la configuración de eventos de Accesibilidad al conectar el servicio.
+- Conservación del menú, posición de foco y edición de orden al recrear Inicio.
+- Acceso directo a los paneles rápidos desde Fuentes y Ajustes y respuesta local a INPUT y SET cuando la actividad recibe esas teclas.
+- Nueva medición de dibujo y foco al reutilizar un panel existente.
+- Candidata firmada con versionCode 24 y recuperación independiente de rc.7 con versionCode 25. Instalación y validación física pendientes.
+
 ## 2.0.0-rc.7
 
 - Registro diagnóstico opcional de ventanas y notificaciones durante el uso de MOD, mediante el servicio de Inicio existente y una lista cerrada de paquetes.

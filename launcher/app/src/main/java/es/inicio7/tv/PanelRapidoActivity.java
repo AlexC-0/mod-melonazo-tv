@@ -67,12 +67,18 @@ public final class PanelRapidoActivity extends Activity {
     private void configurar(Intent i){
         boolean modo=INPUT.equals(i.getAction());
         if(!modo&&!SET.equals(i.getAction())){finish();return;}
-        if(contenido!=null&&modo==input){reusos++;return;}
+        if(contenido!=null&&modo==input){
+            reusos++;limpiarObservador();
+            prepararMedida(i);
+            observarDibujo();
+            contenido.postInvalidate();
+            return;
+        }
         limpiarObservador();
         input=modo;
         android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
         densidad=metrics.density;
-        evento=i.getLongExtra("evento",-1);dibujado=false;instanteDibujo=-1;latencia=-1;seleccionado=0;
+        prepararMedida(i);seleccionado=0;
         contenido=new LinearLayout(this);
         contenido.setOrientation(LinearLayout.VERTICAL);
         contenido.setBackgroundColor(0xff171916);contenido.setPadding(dp(18),dp(12),dp(18),dp(12));
@@ -97,6 +103,12 @@ public final class PanelRapidoActivity extends Activity {
         setContentView(contenido);
         getWindow().setLayout(Math.min(dp(370),metrics.widthPixels-dp(40)),WindowManager.LayoutParams.WRAP_CONTENT);
         if(primera!=null)primera.requestFocus();
+        observarDibujo();
+    }
+    private void prepararMedida(Intent i){
+        evento=i.getLongExtra("evento",-1);dibujado=false;instanteDibujo=-1;latencia=-1;
+    }
+    private void observarDibujo(){
         final View raiz=contenido;
         observador=new android.view.ViewTreeObserver.OnDrawListener(){
             @Override public void onDraw(){

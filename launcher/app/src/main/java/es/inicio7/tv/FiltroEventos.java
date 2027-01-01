@@ -19,6 +19,7 @@ final class FiltroEventos {
         if(bloqueada)return "BLOQUEO";
         if(cambios!=0)return "CAMBIO";
         if(ahora<instante || ahora-instante>800)return "CADUCADO";
+        if(instante<=evento)return "REPETIDO";
         if(ahora-ultimo<3000) {
             // Una salida iniciada desde MOD permite un regreso nuevo, incluso durante el plazo antirrebote.
             if(!fuentes && !pendiente && salida>ultimo && instante>=salida)return "ACEPTADO";
@@ -32,9 +33,10 @@ final class FiltroEventos {
         return "ACEPTADO";
     }
     void solicitado(long ahora,long instante,boolean repetir){
-        if(repetir){reintento=true;pendiente=true;focoConfirmado=false;focoPerdido=false;}
+        if(repetir){reintento=true;pendiente=true;evento=Math.max(evento,instante);focoConfirmado=false;focoPerdido=false;}
         else {ultimo=ahora;reintento=false;pendiente=true;evento=instante;salida=-1;focoConfirmado=false;focoPerdido=false;}
     }
+    void reiniciar(long instante){ultimo=-5000;evento=instante;salida=-1;pendiente=reintento=focoConfirmado=focoPerdido=false;}
     void visible(){pendiente=false;salida=-1;focoConfirmado=true;focoPerdido=false;}
     void perdido(long ahora){
         if(focoConfirmado&&!pendiente&&!reintento&&ahora>=ultimo&&ahora-ultimo<=2000)focoPerdido=true;

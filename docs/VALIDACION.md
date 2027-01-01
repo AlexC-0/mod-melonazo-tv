@@ -1,6 +1,16 @@
 # Compatibilidad y validación
 
-Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Candidata instalada y comprobada 2.0.0-rc.7, versionCode 22.
+Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Última candidata instalada y comprobada 2.0.0-rc.7, versionCode 22. RC.8 (versionCode 24) se encuentra compilada y firmada, pendiente de instalación y validación física.
+
+## Validación local de rc.8
+
+La revisión de estabilidad se fundamenta en la secuencia previamente registrada de una segunda apertura de Google TV situada 166 ms después de la solicitud de MOD. Se implementó una transición acotada que agrupa eventos HOME exactos y permite cancelar solicitudes ante eventos posteriores de las rutas conocidas. Se restablece el filtro al vincular Accesibilidad, se cancelan operaciones al suspender la pantalla y se descartan instancias de servicio obsoletas. La reanudación sin evento HOME exacto no provoca una apertura automática.
+
+Los menús de Fuentes y Ajustes seleccionan inicialmente sus nuevas opciones de vista rápida. Las teclas INPUT y SETTINGS se tratan solo cuando la actividad propia recibe los eventos, sin pedir filtrado global. Android puede interceptar físicamente esas teclas mediante la política del fabricante. La integración física y la repetición del volumen quedan pendientes para rc.8.
+
+Las pruebas Java de redirección, transiciones acotadas y teclas locales superaron 96 casos. Se comprobaron 1368 transiciones de foco, 49 movimientos de preferencias y 91 casos de registro diagnóstico. Las pruebas Node.js superaron 170 casos. La candidata y la recuperación se firmaron con el certificado original. Dos compilaciones independientes produjeron artefactos idénticos byte a byte; las ocho entradas coincidieron con la APK firmada, excluidas las tres entradas de firma.
+
+Durante la comprobación del dispositivo, la dirección registrada respondió en red, pero el servicio TCP de ADB rechazó la conexión. La captura del estado del launcher, servicios y energía y las comprobaciones reales de arranque, suspensión, mando y latencia no pudieron realizarse. No se instaló rc.8 ni se modificó el sistema del televisor. El estado vigente del permiso de superposición y la configuración de inactividad se verificarán cuando vuelva a estar disponible ADB. Los resultados históricos de rc.7 se conservan en los apartados siguientes.
 
 ## Persistencia del permiso e inactividad efectiva
 

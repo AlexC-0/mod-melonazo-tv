@@ -23,9 +23,9 @@ import java.util.concurrent.TimeUnit;
 
 public final class InicioActivity extends Activity {
     private static final String[] FUENTES={"MOD - MELONAZO TV","Canales / TDT",
-        "HDMI 1","HDMI 2","HDMI 3","AV"};
+        "HDMI 1","HDMI 2","HDMI 3","AV","Vista rápida de Fuentes"};
         private static final String[] AJUSTES={"Ordenar aplicaciones","HDMI de Consola","Imagen","Sonido","Red",
-        "Bluetooth","Ajustes generales","Ajustes avanzados"};
+        "Bluetooth","Ajustes generales","Ajustes avanzados","Vista rápida de Ajustes"};
     private static final String[] SISTEMA={"Administrar aplicaciones","Almacenamiento interno","Información del dispositivo",
         "Configuración del inicio y ayudas"};
     private static final String[] HDMI={"HDMI 1","HDMI 2","HDMI 3"};
@@ -48,6 +48,7 @@ public final class InicioActivity extends Activity {
     private boolean tiempoRegistrado, paquetesRegistrados;
     private int focoSolicitudes, focoReintentos;
     private final Runnable focoPendiente=this::foco;
+    private final AtajoPanel atajoPanel=new AtajoPanel();
     private final BroadcastReceiver actualizador=new BroadcastReceiver() {
         @Override public void onReceive(Context ctx,Intent i) {
             if(i.getData()==null) return;
@@ -92,7 +93,31 @@ public final class InicioActivity extends Activity {
         actualizarTarjetas();
         if(PanelRapidoActivity.avanzado(getIntent())){tarjeta=13;panel(4,0);}
         else if(Redireccion.PANEL.equals(getIntent().getAction())) panel(3,0);
+        else if(estado!=null)restaurarVista(estado);
         else foco();
+    }
+    private void restaurarVista(Bundle estado){
+        tarjeta=Math.max(0,Math.min(13,estado.getInt("tarjeta",tarjeta)));
+        ultimaAccion=estado.getInt("ultimaAccion",-1);
+        int n=estado.getInt("nivel",0),o=estado.getInt("opcion",0);
+        int[] cantidades={14,AJUSTES.length,4,FUENTES.length,9,7,3,4,6};
+        if(n<0||n>=cantidades.length||o<0||o>=cantidades[n]){panel(0,0);return;}
+        asignarDesdeConsola=estado.getBoolean("asignarDesdeConsola",false);
+        if(n==5){
+            int[] copia=estado.getIntArray("borrador");
+            if(copia!=null&&copia.length==7&&java.util.Arrays.equals(copia,Preferencias.orden(Preferencias.guardar(copia))))
+                borrador=copia.clone();
+            else borrador=orden.clone();
+            moviendo=estado.getBoolean("moviendo",false);
+        }
+        panel(n,o);
+    }
+    @Override protected void onSaveInstanceState(Bundle estado){
+        super.onSaveInstanceState(estado);
+        estado.putInt("tarjeta",tarjeta);estado.putInt("nivel",nivel);estado.putInt("opcion",opcion);
+        estado.putInt("ultimaAccion",ultimaAccion);estado.putBoolean("moviendo",moviendo);
+        estado.putBoolean("asignarDesdeConsola",asignarDesdeConsola);
+        if(borrador!=null)estado.putIntArray("borrador",borrador.clone());
     }
     @Override protected void onStart() {
         super.onStart();
@@ -155,6 +180,7 @@ public final class InicioActivity extends Activity {
         }else Redireccion.tableroSinFoco();
     }
     @Override protected void onPause() {
+        atajoPanel.cancelar();
         tablero.removeCallbacks(focoPendiente);
         if(preferencias.getInt("ultima",-1)!=tarjeta || preferencias.getInt("ultimaAccion",-2)!=ultimaAccion ||
            !preferencias.getBoolean("cuadricula14",false))
@@ -178,8 +204,8 @@ public final class InicioActivity extends Activity {
     private void elegir(int id) {
         if(nivel!=0) return;
         tarjeta=id; ultimaAccion=id;
-        if(id==13) { panel(1,0); return; }
-        if(id==11) { panel(3,0); return; }
+        if(id==13) { panel(1,AJUSTES.length-1); return; }
+        if(id==11) { panel(3,FUENTES.length-1); return; }
         if(id==10) {
             int puerto=Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS);
             if(puerto<0) { asignarDesdeConsola=true; panel(6,0); }
@@ -384,6 +410,7 @@ public final class InicioActivity extends Activity {
     private void menu(int i) {
         opcion=i;
         if(nivel==3) {
+            if(i==FUENTES.length-1){vistaRapida(0);return;}
             if(i==0)tarjeta=0;
             panel(0,0);
             if(i!=0)rutas.acceso(i==1?7:i+8);
@@ -392,7 +419,8 @@ public final class InicioActivity extends Activity {
             else if(i==1){asignarDesdeConsola=false;panel(6,Math.max(0,Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)));}
             else if(i>=2&&i<=5)rutas.ajustes(i-1);
             else if(i==6)rutas.ajustes(0);
-            else panel(4,0);
+            else if(i==7)panel(4,0);
+            else vistaRapida(1);
         } else if(nivel==5) {
             if(!moviendo){moviendo=true;mostrarOrden();foco();}
             else {
@@ -415,6 +443,12 @@ public final class InicioActivity extends Activity {
         else if(nivel==8) menuRapido(i);
     }
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if(e.getAction()==KeyEvent.ACTION_DOWN||e.getAction()==KeyEvent.ACTION_UP){
+            int atajo=atajoPanel.evento(e.getKeyCode(),e.getAction()==KeyEvent.ACTION_DOWN,
+                e.getRepeatCount()!=0,e.isCanceled(),hasWindowFocus());
+            if(atajo>=0){vistaRapida(atajo);return true;}
+            if(atajo==AtajoPanel.CONSUMIR)return true;
+        }
         int d;
         switch(e.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_UP: d=Navegacion.ARRIBA; break;

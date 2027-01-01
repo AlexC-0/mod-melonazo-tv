@@ -3,7 +3,7 @@
 Requiere Windows, JDK 21 (Android Studio JBR), Android SDK 36, Build Tools 35.0.0 y Gradle 8.13. El script de compilación localiza la instalación habitual de Android Studio y el SDK, y la distribución de Gradle de la caché del usuario.
 
 ```powershell
-Set-Location inicio7
+Set-Location launcher
 powershell.exe -NoProfile -File .\COMPILAR.ps1
 ```
 
@@ -36,7 +36,9 @@ ADB debe confirmar el transporte y la instalación. Abre MOD en la lista de apli
 
 En una actualización, conserva la firma anterior y emplea un versionCode superior al instalado. Para recuperar un comportamiento anterior, firma su código con un versionCode todavía superior. Así se mantienen el paquete y sus preferencias. Los respaldos y restauradores específicos de una instalación se guardan en privado.
 
-Las pruebas Java de foco, preferencias, redirección y caché se encuentran en `launcher/tools`. Compila `PruebaFoco`, `PruebaPreferencias`, `PruebaDesvios` y `PruebaIconos` con las clases `Navegacion`, `Preferencias`, `FiltroEventos` y `EstadoIcono` y ejecútalos con el JDK. No requieren una televisión.
+Las pruebas Java de foco, preferencias, redirección, caché y registro temporal se encuentran en `launcher/tools`. Compila `PruebaFoco`, `PruebaPreferencias`, `PruebaDesvios`, `PruebaIconos` y `PruebaAvisos` con las clases `Navegacion`, `Preferencias`, `FiltroEventos`, `TransicionInicio`, `AtajoPanel`, `EstadoIcono` y `RegistroAvisos` y ejecútalos con el JDK. No requieren una televisión.
+
+RC.8 utiliza versionCode 24. La recuperación de rc.7 utiliza versionCode 25. Ambos artefactos se han firmado y comprobado localmente; la correspondencia física con una instalación de rc.8 está pendiente.
 
 ## Recursos y dependencias
 

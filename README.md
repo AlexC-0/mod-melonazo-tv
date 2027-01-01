@@ -8,9 +8,9 @@ Aplicación nativa para Android TV, desarrollada como interfaz alternativa para 
 
 ## Estado del proyecto
 
-**2.0.0-rc.7 · versionCode 22**. Esta candidata conserva la identidad, firma, preferencias e integración de Ajustes de la versión anterior. Incorpora un diagnóstico opcional de avisos mediante metadatos de eventos, limitado a los periodos en que MOD está visible y con caducidad automática. Google TV sigue siendo el Inicio efectivo del firmware de referencia, aunque Android reconoce el rol de Inicio de MOD.
+**2.0.0-rc.8 · versionCode 24**. Candidata compilada y firmada, pendiente de instalación y validación física. Incorpora la gestión acotada de transiciones HOME, la restauración de la vista al recrear la actividad y accesos rápidos desde Fuentes y Ajustes. Google TV sigue siendo el Inicio efectivo del firmware de referencia, aunque Android reconoce el rol de Inicio de MOD.
 
-La versión es una candidata disponible para evaluación. La navegación ha superado las comprobaciones funcionales del dispositivo de referencia. Los avisos promocionales del firmware pueden reaparecer y su origen exacto permanece indeterminado. Tampoco se ha demostrado una reducción sostenida del consumo global de memoria.
+La última instalación verificada corresponde a 2.0.0-rc.7 (versionCode 22). Se comprobó la persistencia del bloqueo de superposiciones de Xiaomi y el salvapantallas de quince minutos. La estabilidad de rc.8 tras arranque y suspensión y el efecto sobre los tiempos físicos del mando quedan pendientes. La desaparición definitiva de los avisos requiere evidencia de uso.
 
 ## Funciones
 
@@ -18,7 +18,7 @@ La versión es una candidata disponible para evaluación. La navegación ha supe
 - SmartTube, Stremio, YouTube, Prime Video, HBO Max, Spotify y Downloader.
 - TV en directo, canales, guía, consola, fuentes, multimedia y ajustes.
 - Selector de fuentes propio, acceso al selector original y rutas HDMI/AV validadas por Android.
-- Paneles ligeros de Fuentes y Ajustes disponibles desde MOD; las teclas físicas INPUT y SET conservan su asignación nativa.
+- Paneles ligeros de Fuentes y Ajustes con acceso seleccionado desde sus menús. RC.8 admite INPUT y SET dentro de MOD cuando Android entrega el evento a su actividad. La asignación física del firmware está pendiente de validación.
 - Caché acotada de iconos locales y redirección de Inicio opcional con consentimiento.
 - Diagnóstico temporal de avisos mediante eventos técnicos, con control en Ajustes avanzados y registro privado de capacidad limitada.
 

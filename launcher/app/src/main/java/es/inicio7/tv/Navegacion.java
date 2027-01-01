@@ -3,7 +3,7 @@ package es.inicio7.tv;
 /** Grafo de foco sin dependencias de Android para poder probar cada recorrido localmente. */
 final class Navegacion {
     static final int ARRIBA=0, ABAJO=1, IZQUIERDA=2, DERECHA=3;
-    static final int[] INICIO = {7, 7}, AJUSTES = {1,1,1,1,1,1,1,1}, OPCIONES={1,1,1,1}, FUENTES={1,1,1,1,1,1};
+    static final int[] INICIO = {7, 7}, AJUSTES = {1,1,1,1,1,1,1,1,1}, OPCIONES={1,1,1,1}, FUENTES={1,1,1,1,1,1,1};
     static int mover(int[] filas, int origen, int sentido) {
         int base=0, fila=0;
         while (fila<filas.length && origen>=base+filas[fila]) base+=filas[fila++];
