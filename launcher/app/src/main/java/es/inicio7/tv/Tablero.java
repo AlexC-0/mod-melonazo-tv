@@ -44,6 +44,7 @@ final class Tablero extends FrameLayout {
     final TextClock reloj;
     final Panel panel;
     boolean pistas=true;
+    boolean atajosLocales=true;
     String fecha;
     private final SimpleDateFormat formatoFecha=new SimpleDateFormat("EEEE, d 'de' MMMM",new Locale("es","ES"));
     float unidad,dx,dy;
@@ -107,6 +108,7 @@ final class Tablero extends FrameLayout {
             p.setColor(0xff42473c); c.drawRect(48,480,912,481,p);
             tecla(c,48,494,28,"OK"); texto(c,p,"Abrir",84,507,12,SUAVE,Typeface.DEFAULT,Paint.Align.LEFT);
             tecla(c,136,494,43,"Atrás"); texto(c,p,"Volver",187,507,12,SUAVE,Typeface.DEFAULT,Paint.Align.LEFT);
+            if(atajosLocales)texto(c,p,"Mantén OK · Fuentes     Mantén Atrás · Ajustes",475,507,11.5f,SUAVE,Typeface.DEFAULT,Paint.Align.CENTER);
             texto(c,p,"Cruceta para moverte",912,507,12,SUAVE,Typeface.DEFAULT,Paint.Align.RIGHT);
         }
         c.restore();

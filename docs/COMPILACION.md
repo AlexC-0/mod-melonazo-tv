@@ -38,7 +38,7 @@ En una actualización, conserva la firma anterior y emplea un versionCode superi
 
 Las pruebas Java de foco, preferencias, redirección, caché y registro temporal se encuentran en `launcher/tools`. Compila `PruebaFoco`, `PruebaPreferencias`, `PruebaDesvios`, `PruebaIconos` y `PruebaAvisos` con las clases `Navegacion`, `Preferencias`, `FiltroEventos`, `TransicionInicio`, `AtajoPanel`, `EstadoIcono` y `RegistroAvisos` y ejecútalos con el JDK. No requieren una televisión.
 
-RC.8 utiliza versionCode 24. La recuperación de rc.7 utiliza versionCode 25. Ambos artefactos se han firmado y comprobado localmente. La actualización instalada de rc.8 se identificó por versión y huella, con preferencias conservadas. La recuperación de rc.7 permanece disponible.
+RC.9 utiliza versionCode 26. La recuperación independiente del comportamiento rc.8 utiliza versionCode 27. Ambos artefactos se han firmado con el certificado original y verificado localmente. La RC.9 instalada coincide con la APK firmada. Los archivos de recuperación permanecen privados. La recuperación requiere una nueva versión con código superior para cualquier actualización posterior.
 
 ## Recursos y dependencias
 

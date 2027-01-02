@@ -19,6 +19,13 @@ final class TransicionInicio {
         if(!pendiente()||instante<evento)return false;
         cancelar();return true;
     }
+    // Solo se aplaza un HOME exacto que ya estaba pendiente al encenderse la pantalla.
+    boolean aplazarPantalla(long ahora){
+        if(!pendiente()||ahora<ejecutar)return false;
+        long fin=Math.min(evento+EDAD_MAXIMA,primero+EDAD_MAXIMA);
+        if(ahora>=fin){cancelar();return false;}
+        ejecutar=Math.min(ahora+50,fin);return true;
+    }
     long espera(long ahora){return pendiente()?Math.max(0,ejecutar-ahora):-1;}
     long tomar(long ahora){
         if(!pendiente()||ahora<ejecutar)return -1;

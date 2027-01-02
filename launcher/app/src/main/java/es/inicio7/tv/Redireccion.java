@@ -10,6 +10,10 @@ import java.util.LinkedHashSet;
 import java.util.Arrays;
 import android.content.Intent;
 import android.media.AudioManager;
+import android.hardware.display.DisplayManager;
+import android.view.Display;
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 import android.os.PowerManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -28,7 +32,7 @@ public abstract class Redireccion extends AccessibilityService {
     static String resultado(int i){return resultado[i];}
     static int confirmados(int i){return confirmados[i];}
     static void tableroVisible(){
-        for(Redireccion servicio:activas)if(servicio!=null){servicio.cancelarTransicion();servicio.filtro.visible();}
+        for(Redireccion servicio:activas)if(servicio!=null){servicio.cancelarTransicion();servicio.filtro.visible();servicio.ultimoFoco=SystemClock.uptimeMillis();}
     }
     static void tableroSinFoco(){
         Redireccion inicio=activas[0];
@@ -43,16 +47,19 @@ public abstract class Redireccion extends AccessibilityService {
     private final Handler plazoInicio=new Handler(Looper.getMainLooper());
     private final Runnable aperturaPendiente=this::completarTransicion;
     private boolean filtroTransicion, energiaRegistrada, pantallaActiva=true;
+    private long vinculado=-1,ultimoEncendido=-1,ultimoApagado=-1,ultimoHome=-1,homeRecibido=-1,ultimaPeticion=-1,ultimoFoco=-1;
+    private int eventosHome;
     private final BroadcastReceiver energia=new BroadcastReceiver(){
         @Override public void onReceive(Context c,Intent i){
+            if(activas[indice()]!=Redireccion.this)return;
             if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())){
-                pantallaActiva=false;cancelarTransicion();filtro.reiniciar(SystemClock.uptimeMillis());
+                ultimoApagado=SystemClock.uptimeMillis();pantallaActiva=false;cancelarTransicion();filtro.reiniciar(ultimoApagado);
                 actualizarDiagnostico();
                 resultado[indice()]="REPOSO";
             }
             // El encendido no abre una actividad por s? mismo. Se exige un nuevo HOME exacto.
             if(Intent.ACTION_SCREEN_ON.equals(i.getAction())){
-                pantallaActiva=true;actualizarDiagnostico();
+                ultimoEncendido=SystemClock.uptimeMillis();pantallaActiva=true;actualizarDiagnostico();
                 if(!transicion.pendiente())resultado[indice()]="PANTALLA_ACTIVA";
             }
         }
@@ -73,10 +80,16 @@ public abstract class Redireccion extends AccessibilityService {
         transicion.cancelar();plazoInicio.removeCallbacks(aperturaPendiente);
         actualizarDiagnostico();
     }
-    private boolean comprobarEntorno(){
+    private boolean interactiva(){return getSystemService(PowerManager.class).isInteractive();}
+    private boolean pantallaEncendida(){
+        DisplayManager manager=getSystemService(DisplayManager.class);
+        Display pantalla=manager==null?null:manager.getDisplay(Display.DEFAULT_DISPLAY);
+        return pantalla!=null&&pantalla.getState()==Display.STATE_ON;
+    }
+    private boolean comprobarEntorno(boolean admitirEspera){
         int n=indice();
         if(activas[n]!=this||!activa(this,n))return false;
-        if(!getSystemService(PowerManager.class).isInteractive()){resultado[n]="REPOSO";return false;}
+        if(!interactiva()&&(!admitirEspera||!pantallaEncendida())){resultado[n]="REPOSO";return false;}
         if(getSystemService(KeyguardManager.class).isKeyguardLocked()){resultado[n]="BLOQUEADA";return false;}
         if(getSystemService(AudioManager.class).isMusicActive()){resultado[n]="AUDIO";return false;}
         return true;
@@ -86,25 +99,39 @@ public abstract class Redireccion extends AccessibilityService {
         Intent i=new Intent(this,InicioActivity.class).setAction(n==1?PANEL:Intent.ACTION_MAIN)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(i);
-        filtro.solicitado(ahora,instante,repetir);
+        filtro.solicitado(ahora,instante,repetir);ultimaPeticion=ahora;
         resultado[n]=repetir?"REINTENTO_SOLICITADO":"SOLICITADO";
         confirmados[n]++;
     }
     private void completarTransicion(){
-        long ahora=SystemClock.uptimeMillis();
-        long instante=transicion.tomar(ahora);
-        actualizarDiagnostico();
-        if(instante<0){
-            if(transicion.pendiente())plazoInicio.postDelayed(aperturaPendiente,transicion.espera(ahora));
-            return;
-        }
         try{
-            if(!comprobarEntorno())return;
+            long ahora=SystemClock.uptimeMillis();
+            if(!transicion.pendiente())return;
+            if(transicion.espera(ahora)>0){plazoInicio.postDelayed(aperturaPendiente,transicion.espera(ahora));return;}
+            if(!comprobarEntorno(true)){cancelarTransicion();return;}
+            if(!interactiva()){
+                if(transicion.aplazarPantalla(ahora)){
+                    resultado[0]="ESPERA_PANTALLA";
+                    plazoInicio.postDelayed(aperturaPendiente,transicion.espera(ahora));
+                }else{resultado[0]="REPOSO";actualizarDiagnostico();}
+                return;
+            }
+            long instante=transicion.tomar(ahora);
+            actualizarDiagnostico();
+            if(instante<0){
+                if(transicion.pendiente())plazoInicio.postDelayed(aperturaPendiente,transicion.espera(ahora));
+                return;
+            }
+            if(!comprobarEntorno(false))return;
             String decision=filtro.decidir(false,FiltroEventos.GOOGLE,FiltroEventos.PRINCIPAL,0,instante,ahora,true,false);
             resultado[0]=decision;
             if("ACEPTADO".equals(decision)||"REINTENTO".equals(decision))
                 solicitar(ahora,instante,"REINTENTO".equals(decision));
-        }catch(RuntimeException ignored){resultado[0]="ERROR_APERTURA";}
+        }catch(RuntimeException ignored){
+            transicion.cancelar();plazoInicio.removeCallbacks(aperturaPendiente);
+            try{actualizarDiagnostico();}catch(RuntimeException falloIgnorado){}
+            if(activas[0]==this)resultado[0]="ERROR_APERTURA";
+        }
     }
     private final Handler plazoDiagnostico=new Handler(Looper.getMainLooper());
     private boolean filtroAmpliado,falloConfiguracion;
@@ -189,6 +216,7 @@ public abstract class Redireccion extends AccessibilityService {
     }
     @Override protected void onServiceConnected(){
         activas[indice()]=this;resultado[indice()]="CONECTADO";
+        vinculado=SystemClock.uptimeMillis();ultimoEncendido=ultimoApagado=ultimoHome=homeRecibido=ultimaPeticion=ultimoFoco=-1;eventosHome=0;
         filtro.reiniciar(-1);transicion.cancelar();plazoInicio.removeCallbacks(aperturaPendiente);
         if(indice()==0){
             pantallaActiva=getSystemService(PowerManager.class).isInteractive();
@@ -208,6 +236,12 @@ public abstract class Redireccion extends AccessibilityService {
     @Override public boolean onUnbind(Intent intent){desvincular();return super.onUnbind(intent);}
     @Override public void onDestroy(){desvincular();super.onDestroy();}
     @Override public void onInterrupt() {cancelarTransicion();}
+    private String cronologia(){
+        return "MOD_REDIRECCION tipo="+indice()+" vinculadoMs="+vinculado+" pantallaOnMs="+ultimoEncendido+
+            " pantallaOffMs="+ultimoApagado+" homeEventoMs="+ultimoHome+" homeRecibidoMs="+homeRecibido+
+            " solicitudMs="+ultimaPeticion+" focoMs="+ultimoFoco+" eventosHome="+eventosHome+" estado="+resultado[indice()];
+    }
+    @Override protected void dump(FileDescriptor fd,PrintWriter out,String[] args){out.println(cronologia());}
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         int n=indice();
         if(activas[n]!=this)return;
@@ -228,9 +262,10 @@ public abstract class Redireccion extends AccessibilityService {
         }
         try {
             long reloj=SystemClock.uptimeMillis();
+            if(n==0){ultimoHome=e.getEventTime();homeRecibido=reloj;eventosHome++;}
             // La reserva del selector nativo pertenece únicamente a Fuentes.
             if(n==1 && (reserva || reloj<proteccionFuentes)){resultado[n]="RESERVA";return;}
-            if(!comprobarEntorno()){cancelarTransicion();return;}
+            if(!comprobarEntorno(n==0)){cancelarTransicion();return;}
             String decision=filtro.decidir(n==1,pkg,clase,e.getContentChangeTypes(),e.getEventTime(),reloj,true,false);
             resultado[n]=decision;
             boolean repetir="REINTENTO".equals(decision);
@@ -243,7 +278,11 @@ public abstract class Redireccion extends AccessibilityService {
                 }
                 return;
             }
-            solicitar(reloj,e.getEventTime(),repetir);
-        } catch(RuntimeException ignorado) {resultado[n]="ERROR_APERTURA";}
+            if(comprobarEntorno(false))solicitar(reloj,e.getEventTime(),repetir);
+        } catch(RuntimeException ignorado) {
+            transicion.cancelar();plazoInicio.removeCallbacks(aperturaPendiente);
+            try{actualizarDiagnostico();}catch(RuntimeException falloIgnorado){}
+            resultado[n]="ERROR_APERTURA";
+        }
     }
 }

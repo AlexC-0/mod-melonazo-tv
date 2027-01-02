@@ -8,9 +8,9 @@ Aplicación nativa para Android TV, desarrollada como interfaz alternativa para 
 
 ## Estado del proyecto
 
-**2.0.0-rc.8 · versionCode 24**. Candidata instalada y verificada en el dispositivo de referencia, con la firma original. Incorpora la gestión acotada de transiciones HOME, la restauración de la vista al recrear la actividad y accesos rápidos desde Fuentes y Ajustes. Google TV sigue siendo el Inicio efectivo del firmware de referencia, aunque Android reconoce el rol de Inicio de MOD.
+**2.0.0-rc.9 · versionCode 26**. Candidata instalada y verificada con la firma original. Añade atajos locales mediante pulsación mantenida de OK y Atrás, y trata la transición de HOME durante el encendido dentro del plazo de caducidad existente. Google TV sigue siendo el HOME efectivo del firmware. El propietario confirmó la aparición de MOD tras el reinicio normal y ADB volvió a conectar sin solicitar autorización.
 
-Se ha recuperado la conectividad ADB, comprobado el funcionamiento de rc.8 después de reiniciar y reanudar una suspensión, y conservado las preferencias y el bloqueo selectivo de superposiciones. En un encendido físico apareció inicialmente Google TV. Los paneles rápidos propios y los recorridos de navegación inyectada están verificados. Las teclas físicas INPUT y SET conservan las rutas del fabricante y se ha observado latencia residual en ellas y en el indicador de volumen. El salvapantallas de quince minutos y la reanudación a MOD se comprobaron también en una observación prolongada. La desaparición definitiva de los avisos requiere evidencia de uso.
+Los paneles propios, las rutas nativas y la conservación del foco se verificaron mediante recorridos automatizados. INPUT y SET físicos conservan las rutas del fabricante. El propietario confirmó el funcionamiento de los dos nuevos atajos locales, la repetición de volumen y el retorno a MOD desde el selector de fuentes. Se mantienen los temporizadores, las animaciones, el bloqueo selectivo de superposiciones y las preferencias. La estabilidad durante varios días y la desaparición definitiva de avisos siguen pendientes de evidencia de uso.
 
 ## Funciones
 
@@ -18,7 +18,7 @@ Se ha recuperado la conectividad ADB, comprobado el funcionamiento de rc.8 despu
 - SmartTube, Stremio, YouTube, Prime Video, HBO Max, Spotify y Downloader.
 - TV en directo, canales, guía, consola, fuentes, multimedia y ajustes.
 - Selector de fuentes propio, acceso al selector original y rutas HDMI/AV validadas por Android.
-- Paneles ligeros de Fuentes y Ajustes con acceso seleccionado desde sus menús. RC.8 admite INPUT y SET dentro de MOD cuando Android entrega el evento a su actividad. La prueba física confirmó la apertura de los paneles nativos con esas teclas y el retorno a MOD desde el selector de fuentes.
+- Paneles ligeros de Fuentes y Ajustes. Mantén OK durante un segundo y suelta para Fuentes; mantén Atrás y suelta para Ajustes, desde el tablero. Los atajos se pueden desactivar en Ajustes avanzados → Accesos rápidos del mando. INPUT y SET físicos conservan sus rutas nativas.
 - Caché acotada de iconos locales y redirección de Inicio opcional con consentimiento.
 - Diagnóstico temporal de avisos mediante eventos técnicos, con control en Ajustes avanzados y registro privado de capacidad limitada.
 

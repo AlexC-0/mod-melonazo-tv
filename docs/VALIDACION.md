@@ -1,6 +1,34 @@
 # Compatibilidad y validación
 
-Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Última candidata instalada y comprobada 2.0.0-rc.8, versionCode 24, con firma original y recuperación de rc.7 disponible.
+Dispositivo de referencia Xiaomi MiTV-MOOR2 (`venom`), Android TV 11 / API 30, firmware RTM5.220609.003.2674. Última candidata instalada y comprobada 2.0.0-rc.9, versionCode 26, con firma original y recuperación de rc.8 disponible.
+
+## Validación de rc.9
+
+Las dos compilaciones offline independientes produjeron artefactos sin firmar idénticos. Se verificaron la firma, el paquete, los permisos, la correspondencia de la APK instalada y la recuperación independiente de rc.8 (código 27). Las 139 pruebas del analizador local, las 35 pruebas Node.js del launcher y las suites Java de navegación, foco, preferencias, diagnóstico y caché se superaron. La actualización conservó 20 componentes protegidos, 27 exclusiones, las preferencias y las tres escalas de 0,5x.
+
+| Recorrido | Muestras (ms) | Mediana (ms) |
+| --- | --- | ---: |
+| Fuentes propio | 195, 88, 102 | 102 |
+| Ajustes propio | 92, 97, 100 | 97 |
+| OK mantenido, Fuentes | 102, 97, 98 | 98 |
+| Atrás mantenido, Ajustes | 81, 88, 92 | 88 |
+| Retorno desde Downloader | 3446, 2417, 3097 | 3097 |
+
+Los paneles registran solicitud interna hasta dibujo y foco. Las pulsaciones mantenidas de esta tabla fueron inyectadas y su duración previa queda fuera del indicador interno. El retorno incluye transporte y comprobación de foco; su mediana anterior fue 3633 ms (tres muestras), insuficientes para atribuir una mejora sostenida. Se verificaron los retornos, el control reversible de los atajos y las siete rutas de entradas y televisión sin cambiar señales.
+
+Antes de la actualización, las pulsaciones físicas de INPUT y SET se identificaron como KEY_RECORD y KEY_TASKMANAGER en la entrada Linux. Android abrió las actividades nativas de fuentes y panel de Ajustes. Desde la pulsación hasta el evento de lanzamiento del sistema se midieron 787 y 527 ms para INPUT, 2316 y 477 ms para SET. El código Android posterior a la traducción del fabricante no pudo consultarse. Se conservó la repetición de volumen. Los atajos de RC.9 usan exclusivamente eventos locales recibidos por el tablero.
+
+Dos series de CPU activa global en reposo antes de instalar RC.9 dieron 3,50 % y 3,47 %, con espera de E/S 0 % y 0,016 %, media.extractor sin actividad observada y logd próximo a 0,98 % por proceso. RAM disponible 906,90 MiB; almacenamiento interno disponible 668,04 MiB (84 % ocupado). El episodio anterior de carga elevada dejó de reproducirse después de reiniciar; su causa exacta sigue indeterminada.
+
+La autorización ADB temporal se distinguió en los registros técnicos de Android mediante el indicador alwaysAllow=false. Tras confirmar la opción permanente en el diálogo del sistema se observó alwaysAllow=true para la misma clave. El plazo del firmware comunicado por Android fue de siete días. La clave y la política se conservaron. Se verificó la autorización tras reconectar y tras reiniciar RC.8 y RC.9. En el reinicio de RC.9 el puerto tardó más de dos minutos en volver a responder; posteriormente conectó sin solicitar otra autorización. El propietario confirmó MOD al encender. Una consulta posterior acreditó boot_completed=1, vinculación del servicio a 27,363 s, evento HOME a 29,100 s y solicitud de MOD a 29,360 s desde el arranque. La marca de foco posterior corresponde a la última recuperación de foco y no acredita el primer dibujo.
+
+El propietario comprobó después del reinicio ambos atajos mantenidos de RC.9, INPUT y SET originales, volumen mantenido y el retorno desde Google TV Home. También confirmó MOD tras suspender y reanudar con Encendido. La consulta posterior verificó los eventos de apagado y encendido de pantalla, el tablero visible, el contador de actividad de 977,54 s (sin reinicio), las protecciones, los ajustes y la conexión sin un nuevo aviso ADB. La captura técnica de esa sesión no registró pulsaciones, por lo que la confirmación física procede de la observación del propietario y no proporciona latencias medidas de los nuevos gestos.
+
+Una serie posterior a la actualización registró CPU activa global de 4,08 %, espera de E/S 0,032 % y seis muestras de media.extractor a 0 %. El contador de actividad cambió durante el intervalo, por lo que la serie quedó excluida de la comparación. Tras la reanudación, dos nuevas series válidas de seis muestras cada una, con al menos 60 segundos de reposo acreditado y sin cambio del contador, dieron 3,26 % y 3,23 % de CPU activa global, con espera de E/S 0,024 % y 0,008 %. Media.extractor registró 0 % en las doce muestras; logd promedió 0,97 % por proceso y MOD 0,03 %. La media global pasó de 3,48 % a 3,25 % (−0,24 puntos porcentuales, aproximadamente −6,8 % relativo). El resultado corresponde a reposo en estas condiciones; la diferencia y el reinicio impiden atribuir una mejora sostenida a la aplicación.
+
+La RAM disponible después del reinicio fue 919,19 MiB y el almacenamiento interno 682,44 MiB (83 % ocupado). Se archivaron dos eventos anteriores del diagnóstico promocional y se activó un periodo acotado de 24 horas, con 64 eventos como máximo y caducidad automática, sin conexión ADB permanente.
+
+Las tres escalas de 0,5x, el salvapantallas de quince minutos, la suspensión por falta de atención de cuatro horas y AppOps ignore permanecieron en la validación instalada. Se mantiene la observación histórica del salvapantallas sin repetir los quince minutos. WebContent y YouTube Music siguen desactivados reversiblemente. No hay evidencia suficiente de eliminación permanente de publicidad o estabilidad durante varios días.
 
 ## Validación local de rc.8
 

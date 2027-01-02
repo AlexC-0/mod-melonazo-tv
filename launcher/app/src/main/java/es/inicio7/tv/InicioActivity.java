@@ -49,6 +49,7 @@ public final class InicioActivity extends Activity {
     private int focoSolicitudes, focoReintentos;
     private final Runnable focoPendiente=this::foco;
     private final AtajoPanel atajoPanel=new AtajoPanel();
+    private final PulsacionLarga pulsacionLarga=new PulsacionLarga();
     private final BroadcastReceiver actualizador=new BroadcastReceiver() {
         @Override public void onReceive(Context ctx,Intent i) {
             if(i.getData()==null) return;
@@ -68,6 +69,7 @@ public final class InicioActivity extends Activity {
         tablero=new Tablero(this);
         for(int i=0;i<estadoIconos.length;i++)estadoIconos[i]=new EstadoIcono();
         tablero.pistas=preferencias.getBoolean("pistas",true);
+        tablero.atajosLocales=preferencias.getBoolean("atajosLocales",true);
         orden=Preferencias.orden(preferencias.getString("ordenApps",null));
         int anterior=preferencias.getInt("ultima",0);
         tarjeta=preferencias.getBoolean("cuadricula14",false)?Math.max(0,Math.min(13,anterior)):Preferencias.migrarFoco(anterior);
@@ -100,7 +102,7 @@ public final class InicioActivity extends Activity {
         tarjeta=Math.max(0,Math.min(13,estado.getInt("tarjeta",tarjeta)));
         ultimaAccion=estado.getInt("ultimaAccion",-1);
         int n=estado.getInt("nivel",0),o=estado.getInt("opcion",0);
-        int[] cantidades={14,AJUSTES.length,4,FUENTES.length,9,7,3,4,6};
+        int[] cantidades={14,AJUSTES.length,4,FUENTES.length,9,7,3,4,7};
         if(n<0||n>=cantidades.length||o<0||o>=cantidades[n]){panel(0,0);return;}
         asignarDesdeConsola=estado.getBoolean("asignarDesdeConsola",false);
         if(n==5){
@@ -158,6 +160,7 @@ public final class InicioActivity extends Activity {
     }
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i); setIntent(i);
+        pulsacionLarga.cancelar();
         if(PanelRapidoActivity.avanzado(i)){tarjeta=13;panel(4,0);}
         else if(Redireccion.PANEL.equals(i.getAction())) panel(3,0);
         else if(nivel!=0) panel(0,0);
@@ -177,10 +180,10 @@ public final class InicioActivity extends Activity {
                 View destino=nivel==0?tablero.tarjetas[tarjeta]:tablero.panel.filas[opcion];
                 if(!destino.hasFocus())solicitarFoco();
             }
-        }else Redireccion.tableroSinFoco();
+        }else {pulsacionLarga.cancelar();Redireccion.tableroSinFoco();}
     }
     @Override protected void onPause() {
-        atajoPanel.cancelar();
+        atajoPanel.cancelar();pulsacionLarga.cancelar();
         tablero.removeCallbacks(focoPendiente);
         if(preferencias.getInt("ultima",-1)!=tarjeta || preferencias.getInt("ultimaAccion",-2)!=ultimaAccion ||
            !preferencias.getBoolean("cuadricula14",false))
@@ -246,7 +249,7 @@ public final class InicioActivity extends Activity {
         } catch(RuntimeException e){return "indeterminado";}
     }
     private void panel(int pantalla,int indice) {
-        nivel=pantalla; opcion=indice;
+        pulsacionLarga.cancelar();nivel=pantalla; opcion=indice;
         // La tarjeta que abrió el panel conserva el foco.
         if(nivel==0 && tablero.panel.getVisibility()!=View.GONE) {
             // Entregar el foco a la tarjeta de origen antes de retirar la vista que lo conserva.
@@ -260,7 +263,7 @@ public final class InicioActivity extends Activity {
             "Pausar redirecciones",estadoServicio(0),estadoServicio(1),
             "Selector de fuentes de Xiaomi","Accesibilidad del televisor","Recuperar Google TV…","Más ajustes del sistema","Accesos rápidos del mando",
             "Diagnóstico de avisos · "+(DiagnosticoAvisos.activa(this)?"Activo":"Apagado")});
-        if(nivel==8) tablero.panel.mostrar("Accesos rápidos","El mando conserva sus teclas originales",new String[]{"INPUT original","SET original","Vista rápida de Fuentes","Vista rápida de Ajustes","Volver a Ajustes avanzados","Accesibilidad del televisor"});
+        if(nivel==8) tablero.panel.mostrar("Accesos rápidos","OK y Atrás mantenidos en el tablero",new String[]{"INPUT original","SET original","Vista rápida de Fuentes","Vista rápida de Ajustes","Volver a Ajustes avanzados","Accesibilidad del televisor","Atajos mantenidos · "+(tablero.atajosLocales?"Activos":"Apagados")});
         if(nivel==1) tablero.panel.mostrar("Ajustes","Televisor y preferencias",AJUSTES);
         if(nivel==5) mostrarOrden();
         if(nivel==6) tablero.panel.mostrar("HDMI de Consola","OK asigna el puerto sin cambiar la señal",HDMI);
@@ -309,7 +312,12 @@ public final class InicioActivity extends Activity {
         }else if(n==1)rutas.dashboard();
         else if(n==2||n==3)vistaRapida(n-2);
         else if(n==4)panel(4,7);
-        else accesibilidad();
+        else if(n==5)accesibilidad();
+        else if(n==6){
+            tablero.atajosLocales=!tablero.atajosLocales;
+            preferencias.edit().putBoolean("atajosLocales",tablero.atajosLocales).apply();
+            tablero.invalidate();panel(8,6);
+        }
     }
     private String estadoServicio(int n) {
         return (n==0?"Redirigir Inicio":"Redirigir Fuentes")+
@@ -444,6 +452,16 @@ public final class InicioActivity extends Activity {
     }
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if(e.getAction()==KeyEvent.ACTION_DOWN||e.getAction()==KeyEvent.ACTION_UP){
+            boolean tableroConFoco=tablero!=null&&tablero.atajosLocales&&nivel==0&&hasWindowFocus()&&tablero.tarjetas[tarjeta].hasFocus();
+            int gesto=pulsacionLarga.evento(e.getKeyCode(),e.getAction()==KeyEvent.ACTION_DOWN,
+                e.getRepeatCount()!=0,e.isLongPress(),e.isCanceled(),tableroConFoco,tarjeta,
+                e.getDownTime(),e.getEventTime(),Math.max(600,ViewConfiguration.getLongPressTimeout()));
+            if(gesto!=PulsacionLarga.PASAR){
+                if(gesto==PulsacionLarga.FUENTES||gesto==PulsacionLarga.AJUSTES)vistaRapida(gesto);
+                else if(gesto==PulsacionLarga.OK_CORTO)tablero.tarjetas[tarjeta].performClick();
+                else if(gesto==PulsacionLarga.ATRAS_CORTO)onBackPressed();
+                return true;
+            }
             int atajo=atajoPanel.evento(e.getKeyCode(),e.getAction()==KeyEvent.ACTION_DOWN,
                 e.getRepeatCount()!=0,e.isCanceled(),hasWindowFocus());
             if(atajo>=0){vistaRapida(atajo);return true;}
@@ -552,7 +570,7 @@ public final class InicioActivity extends Activity {
             " rol="+estadoRol()+
             " orden="+Preferencias.guardar(orden)+" hdmi="+Preferencias.hdmi(preferencias.getString("hdmiConsola",null),Rutas.ENTRADAS)+" desvioInicio="+(Redireccion.activa(this,0)?1:0)+" desvioFuentes="+(Redireccion.activa(this,1)?1:0)+
             " ultimoInicio="+Redireccion.resultado(0)+" aperturasInicio="+Redireccion.confirmados(0)+
-            " rapidoInput=0 rapidoSet=0 rapidoVinculado=0 cargasIconos="+cargasIconos+" bytesIconos="+bytes+
+            " rapidoInput=0 rapidoSet=0 rapidoVinculado=0 atajosLocales="+(tablero.atajosLocales?1:0)+" cargasIconos="+cargasIconos+" bytesIconos="+bytes+
             " homeResuelto="+inicioResuelto()+" panelActualizaciones="+tablero.panel.actualizaciones+" panelReusos="+tablero.panel.reusos+
             " focoSolicitudes="+focoSolicitudes+" focoReintentos="+focoReintentos);
     }

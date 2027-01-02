@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.0.0-rc.9
+
+- Atajos locales reversibles mediante OK y Atrás mantenidos, con cancelación por pérdida de foco y conservación de las pulsaciones breves.
+- Detección acotada de HOME durante la transición de pantalla encendida a estado interactivo, protección de audio y cancelación ante eventos incompatibles.
+- Indicadores temporales en memoria para diagnosticar la vinculación, HOME, solicitud y foco, sin contenido de pantalla ni teclas.
+- Actualización firmada e instalada con versionCode 26. Recuperación independiente del comportamiento rc.8 con versionCode 27. Verificación de paneles, retornos, preferencias, reinicio y autorización ADB persistente.
+
 ## 2.0.0-rc.8
 
 - Agrupación acotada de solicitudes HOME exactas, rechazo de eventos obsoletos y cancelación ante una transición relevante, foco propio, suspensión o desvinculación del servicio.

@@ -122,6 +122,40 @@ public class PruebaDesvios {
         comprobar(atajo.evento(176,false,false,false,true)==AtajoPanel.CONSUMIR);
         comprobar(atajo.evento(176,true,false,false,true)==AtajoPanel.CONSUMIR);
         comprobar(atajo.evento(176,false,false,false,true)==AtajoPanel.SET);
+        // Un HOME exacto puede esperar brevemente a que el sistema sea interactivo.
+        TransicionInicio encender=new TransicionInicio();
+        comprobar(encender.ofrecer(1000,1010));
+        comprobar(!encender.aplazarPantalla(1100));
+        comprobar(encender.aplazarPantalla(1230));
+        comprobar(encender.espera(1230)==50);
+        comprobar(encender.tomar(1280)==1000);
+        comprobar(encender.ofrecer(2000,2010));
+        comprobar(encender.aplazarPantalla(2230));
+        comprobar(encender.cancelarPor(2250));
+        comprobar(!encender.aplazarPantalla(2300));
+        comprobar(encender.ofrecer(3000,3010));
+        comprobar(!encender.aplazarPantalla(3800)&&!encender.pendiente());
+        PulsacionLarga gesto=new PulsacionLarga();
+        comprobar(gesto.evento(24,true,false,false,false,true,0,100,100,600)==PulsacionLarga.PASAR);
+        comprobar(gesto.evento(23,true,false,false,false,true,0,100,100,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(23,false,false,false,false,true,0,100,250,600)==PulsacionLarga.OK_CORTO);
+        comprobar(gesto.evento(23,true,false,false,false,true,0,300,300,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(23,true,true,true,false,true,0,300,900,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(23,false,false,false,false,true,0,300,1000,600)==PulsacionLarga.FUENTES);
+        comprobar(gesto.evento(4,true,false,false,false,true,0,1100,1100,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(4,false,false,false,false,true,0,1100,1200,600)==PulsacionLarga.ATRAS_CORTO);
+        comprobar(gesto.evento(4,true,false,false,false,true,0,1300,1300,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(4,false,false,false,false,true,0,1300,1900,600)==PulsacionLarga.AJUSTES);
+        comprobar(gesto.evento(23,true,false,false,false,false,0,2000,2000,600)==PulsacionLarga.PASAR);
+        comprobar(gesto.evento(23,true,false,false,false,true,0,2100,2100,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(25,true,false,false,false,true,0,2200,2200,600)==PulsacionLarga.PASAR);
+        comprobar(gesto.evento(23,false,false,false,false,true,0,2100,2800,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(23,true,false,false,false,true,0,2900,2900,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(23,false,false,false,false,true,1,2900,3600,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(4,true,false,false,false,true,1,3700,3700,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(4,false,false,false,true,true,1,3700,4400,600)==PulsacionLarga.CONSUMIR);
+        comprobar(gesto.evento(4,true,false,false,false,true,0,4500,4500,600)==PulsacionLarga.CONSUMIR);
+        gesto.cancelar();comprobar(gesto.evento(4,false,false,false,false,true,0,4500,5200,600)==PulsacionLarga.PASAR);
         System.out.println("Filtro de eventos y bloqueo de bucles: "+pruebas+" casos superados.");
     }
 }
